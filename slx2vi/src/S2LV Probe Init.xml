@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VI _name="S2LV Probe Init.vi" description="Test helper: Init then Close, shows what Init reports.">
+  <Control _name="Model Path" type="path" description="Model." uid="100" uid_parent="root" value="" conIdx="0" connection="required" outputs="value:100.value"/>
+  <Constant _name="no error" type="cluster{bool.status,int32.code,string.source}" uid="105" uid_parent="root" value="[false,0,]" outputs="value:105.value"/>
+  <Call uid="110" uid_parent="root" target="S2LV Init.vi" inputs="Model Path:100.value,error in:105.value" outputs="Model out:110.Model out,Period (s):110.Period (s),Inport Names:110.Inport Names,Inport Rows:110.Inport Rows,Inport Cols:110.Inport Cols,Outport Names:110.Outport Names,Outport Rows:110.Outport Rows,Outport Cols:110.Outport Cols,error out:110.error out"/>
+  <Call uid="111" uid_parent="root" target="S2LV Close.vi" inputs="Model in:110.Model out,error in:110.error out" outputs="error out:111.error out"/>
+  <Indicator _name="Period (s)" type="double" description="." uid="201" uid_parent="root" value="0" inputs="value:110.Period (s)"/>
+  <Indicator _name="Inport Names" type="array{string}" description="." uid="202" uid_parent="root" value="[]" inputs="value:110.Inport Names"/>
+  <Indicator _name="Inport Rows" type="array{int32}" description="." uid="203" uid_parent="root" value="[]" inputs="value:110.Inport Rows"/>
+  <Indicator _name="Inport Cols" type="array{int32}" description="." uid="204" uid_parent="root" value="[]" inputs="value:110.Inport Cols"/>
+  <Indicator _name="Outport Names" type="array{string}" description="." uid="205" uid_parent="root" value="[]" inputs="value:110.Outport Names"/>
+  <Indicator _name="Outport Rows" type="array{int32}" description="." uid="206" uid_parent="root" value="[]" inputs="value:110.Outport Rows"/>
+  <Indicator _name="Outport Cols" type="array{int32}" description="." uid="207" uid_parent="root" value="[]" inputs="value:110.Outport Cols"/>
+  <Indicator _name="error out" type="cluster{bool.status,int32.code,string.source}" description="." uid="208" uid_parent="root" value="[false,0,]" conIdx="15" connection="recommended" inputs="value:111.error out"/>
+</VI>

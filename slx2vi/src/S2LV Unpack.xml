@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VI _name="S2LV Unpack.vi" description="Turns MIT's flat outport array into the panel's output cluster (as a variant of the type given in Type). Each cluster element is one model outport in index order: DBL scalar (1x1), 1D DBL array (n x 1 or 1 x n) or 2D DBL array (rows x cols, read column-major like Simulink). Convert the result with Variant To Data. Part of slx2vi.">
+  <Control _name="Outport Array" type="array{double}" description="Flat outport array from Take Model Time Step." uid="100" uid_parent="root" value="[]" conIdx="0" connection="required" outputs="value:100.value"/>
+  <Control _name="Rows" type="array{int32}" description="Rows of each outport (S2LV Init.vi)." uid="101" uid_parent="root" value="[]" conIdx="5" connection="required" outputs="value:101.value"/>
+  <Control _name="Cols" type="array{int32}" description="Columns of each outport (S2LV Init.vi)." uid="102" uid_parent="root" value="[]" conIdx="7" connection="required" outputs="value:102.value"/>
+  <Control _name="Type" type="variant" description="Any value of the output cluster type (e.g. a local variable through To Variant); only its type is used." uid="103" uid_parent="root" value="" conIdx="9" connection="required" outputs="value:103.value"/>
+  <Control _name="error in" type="cluster{bool.status,int32.code,string.source}" description="Error from earlier code." uid="104" uid_parent="root" value="[false,0,]" conIdx="11" connection="required" outputs="value:104.value"/>
+  <Constant _name="offset 0" type="int32" uid="110" uid_parent="root" value="0" outputs="value:110.value"/>
+  <Constant _name="empty" type="string" uid="111" uid_parent="root" value="" outputs="value:111.value"/>
+  <Node _name="Multiply" uid="112" uid_parent="root" inputs="x:101.value,y:102.value" outputs="x*y:112.x*y"/>
+
+  <Structure _name="For Loop" count="" maxin="" maxout="" uid="200" uid_parent="root" label="One outport per iteration">
+    <Tunnel _id="In1" uid="201" uid_parent="200" mode="index" inputs="value:101.value" outputs="value:201.value"/>
+    <Tunnel _id="In2" uid="202" uid_parent="200" mode="index" inputs="value:102.value" outputs="value:202.value"/>
+    <Tunnel _id="In3" uid="203" uid_parent="200" mode="index" inputs="value:112.x*y" outputs="value:203.value"/>
+    <Tunnel _id="In4" uid="204" uid_parent="200" inputs="value:100.value" outputs="value:204.value"/>
+    <ShiftReg uid="210" uid_parent="200">
+      <Left uid="211" uid_parent="210" inputs="value:110.value" outputs="value:211.value"/>
+      <Right uid="212" uid_parent="210" inputs="value:241.x+y" outputs="value:212.value"/>
+    </ShiftReg>
+    <ShiftReg uid="213" uid_parent="200">
+      <Left uid="214" uid_parent="213" inputs="value:111.value" outputs="value:214.value"/>
+      <Right uid="215" uid_parent="213" inputs="value:242.concatenated string" outputs="value:215.value"/>
+    </ShiftReg>
+    <Constant _name="k0" type="int32" uid="230" uid_parent="200" value="0" outputs="value:230.value"/>
+    <Constant _name="k1" type="int32" uid="231" uid_parent="200" value="1" outputs="value:231.value"/>
+    <Constant _name="k2" type="int32" uid="232" uid_parent="200" value="2" outputs="value:232.value"/>
+    <Node _name="Equal?" uid="233" uid_parent="200" inputs="x:203.value,y:231.value" outputs="x = y?:233.x = y?"/>
+    <Node _name="Equal?" uid="234" uid_parent="200" inputs="x:201.value,y:231.value" outputs="x = y?:234.x = y?"/>
+    <Node _name="Equal?" uid="235" uid_parent="200" inputs="x:202.value,y:231.value" outputs="x = y?:235.x = y?"/>
+    <Node _name="Or" uid="236" uid_parent="200" inputs="x:234.x = y?,y:235.x = y?" outputs="x .or. y?:236.x .or. y?"/>
+    <Node _name="Select" uid="237" uid_parent="200" inputs="t:231.value,s:236.x .or. y?,f:232.value" outputs="s? t\3Af:237.s? t\3Af"/>
+    <Node _name="Select" uid="238" uid_parent="200" inputs="t:230.value,s:233.x = y?,f:237.s? t\3Af" outputs="s? t\3Af:238.s? t\3Af"/>
+    <Node _name="Array Subset" uid="239" uid_parent="200" inputs="array:204.value,index:211.value,length:203.value" outputs="subarray:239.subarray"/>
+
+    <Structure _name="Case Structure" uid="300" uid_parent="200" selectin="238.s? t\3Af">
+      <Tunnel _id="In1" uid="304" uid_parent="300" inputs="value:239.subarray"/>
+      <Tunnel _id="In2" uid="305" uid_parent="300" inputs="value:201.value"/>
+      <Tunnel _id="In3" uid="306" uid_parent="300" inputs="value:202.value"/>
+      <CaseFrame selector="0" selectout="" uid="310" uid_parent="300" label="Scalar">
+        <Tunnel _id="In1" uid="311" uid_parent="310" outputs="value:311.value"/>
+        <Tunnel _id="In2" uid="312" uid_parent="310" outputs="value:"/>
+        <Tunnel _id="In3" uid="313" uid_parent="310" outputs="value:"/>
+        <Node _name="Index Array" uid="314" uid_parent="310" inputs="array:311.value,index:" outputs="element:314.element"/>
+        <Node _name="Flatten To String" uid="315" uid_parent="310" inputs="anything:314.element" outputs="data string:315.data string"/>
+        <Tunnel _id="Out1" uid="316" uid_parent="310" inputs="value:315.data string"/>
+      </CaseFrame>
+      <CaseFrame selector="1" selectout="" uid="320" uid_parent="300" label="Vector">
+        <Tunnel _id="In1" uid="321" uid_parent="320" outputs="value:321.value"/>
+        <Tunnel _id="In2" uid="322" uid_parent="320" outputs="value:"/>
+        <Tunnel _id="In3" uid="323" uid_parent="320" outputs="value:"/>
+        <Node _name="Flatten To String" uid="325" uid_parent="320" inputs="anything:321.value" outputs="data string:325.data string"/>
+        <Tunnel _id="Out1" uid="326" uid_parent="320" inputs="value:325.data string"/>
+      </CaseFrame>
+      <CaseFrame selector="Default" selectout="" uid="330" uid_parent="300" label="Matrix: column-major flat array to rows x cols">
+        <Tunnel _id="In1" uid="331" uid_parent="330" outputs="value:331.value"/>
+        <Tunnel _id="In2" uid="332" uid_parent="330" outputs="value:332.value"/>
+        <Tunnel _id="In3" uid="333" uid_parent="330" outputs="value:333.value"/>
+        <Structure _name="For Loop" count="340.value" maxin="333.value" maxout="" uid="340" uid_parent="330" label="One column per iteration">
+          <Tunnel _id="In1" uid="341" uid_parent="340" inputs="value:331.value" outputs="value:341.value"/>
+          <Tunnel _id="In2" uid="342" uid_parent="340" inputs="value:332.value" outputs="value:342.value"/>
+          <Node _name="Multiply" uid="343" uid_parent="340" inputs="x:340.value,y:342.value" outputs="x*y:343.x*y"/>
+          <Node _name="Array Subset" uid="344" uid_parent="340" inputs="array:341.value,index:343.x*y,length:342.value" outputs="subarray:344.subarray"/>
+          <Tunnel _id="Out1" uid="345" uid_parent="340" mode="index" inputs="value:344.subarray" outputs="value:345.value"/>
+        </Structure>
+        <Node _name="Transpose 2D Array" uid="346" uid_parent="330" inputs="2D array:345.value" outputs="transposed array:346.transposed array"/>
+        <Node _name="Flatten To String" uid="347" uid_parent="330" inputs="anything:346.transposed array" outputs="data string:347.data string"/>
+        <Tunnel _id="Out1" uid="348" uid_parent="330" inputs="value:347.data string"/>
+      </CaseFrame>
+      <Tunnel _id="Out1" uid="301" uid_parent="300" outputs="value:301.value"/>
+    </Structure>
+    <Node _name="Add" uid="241" uid_parent="200" inputs="x:211.value,y:203.value" outputs="x+y:241.x+y"/>
+    <Node _name="Concatenate Strings" uid="242" uid_parent="200" inputs="string:214.value,string:301.value" outputs="concatenated string:242.concatenated string"/>
+  </Structure>
+
+  <Node _name="Variant To Flattened String" uid="250" uid_parent="root" inputs="Variant:103.value" outputs="type string:250.type string,data string:"/>
+  <Node _name="Flattened String To Variant" uid="251" uid_parent="root" inputs="type string:250.type string,data string:215.value,error in:104.value" outputs="Variant:251.Variant,error out:251.error out"/>
+  <Indicator _name="Outputs" type="variant" description="The output cluster as a variant." uid="400" uid_parent="root" value="" conIdx="4" connection="recommended" inputs="value:251.Variant"/>
+  <Indicator _name="error out" type="cluster{bool.status,int32.code,string.source}" description="error in, or a conversion error." uid="401" uid_parent="root" value="[false,0,]" conIdx="15" connection="recommended" inputs="value:251.error out"/>
+</VI>

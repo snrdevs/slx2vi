@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VI _name="S2LV Template.vi" description="slx2vi template. S2LV Generate VI.vi copies this VI and fills the two clusters with one element per model inport and outport (names and sizes from the model). Runs the MIT model one step per loop iteration at its own period: Girdi Sinyalleri -> Pack -> Take Model Time Step -> Unpack -> Cikti Sinyalleri. With Girdi CSV set, every row of that file (the flat inport vector, one row per step) is fed instead and the run ends with the file; the flat outport vectors then go to Cikti CSV. Stop with STOP so the model is always unloaded.">
+  <Control _name="Model Dosyasi" type="path" description="The .vsmodel built from Simulink (set by slx2vi)." uid="100" uid_parent="root" value="" outputs="value:100.value"/>
+  <Control _name="Girdi CSV (opsiyonel)" type="path" description="Optional: comma separated, one row per step, columns = the flat inport vector in port order (matrices column-major). Empty = live inputs from the panel." uid="101" uid_parent="root" value="" outputs="value:101.value"/>
+  <Control _name="Cikti CSV (opsiyonel)" type="path" description="Optional: where to write the flat outport vector of every step (%.12e). Empty = nothing written." uid="102" uid_parent="root" value="" outputs="value:102.value"/>
+  <Constant _name="no error" type="cluster{bool.status,int32.code,string.source}" uid="103" uid_parent="root" value="[false,0,]" outputs="value:103.value"/>
+  <Constant _name="ms per s" type="double" uid="104" uid_parent="root" value="1000" outputs="value:104.value"/>
+  <Constant _name="format" type="string" uid="105" uid_parent="root" value="%.12e" outputs="value:105.value"/>
+  <Constant _name="delimiter" type="string" uid="106" uid_parent="root" value="\2C" outputs="value:106.value"/>
+  <Constant _name="empty table" type="array.2{double}" uid="107" uid_parent="root" value="[]" outputs="value:107.value"/>
+  <Constant _name="row count index" type="int32" uid="108" uid_parent="root" value="0" outputs="value:108.value"/>
+
+  <Call uid="110" uid_parent="root" target="S2LV Init.vi" inputs="Model Path:100.value,error in:103.value" outputs="Model out:110.Model out,Period (s):110.Period (s),Inport Names:,Inport Rows:110.Inport Rows,Inport Cols:110.Inport Cols,Outport Names:,Outport Rows:110.Outport Rows,Outport Cols:110.Outport Cols,error out:110.error out"/>
+  <Node _name="Multiply" uid="111" uid_parent="root" inputs="x:110.Period (s),y:104.value" outputs="x*y:111.x*y"/>
+  <Node _name="Round To Nearest" uid="112" uid_parent="root" inputs="number:111.x*y" outputs="nearest integer value:112.nearest integer value"/>
+  <Node _name="To Unsigned Long Integer" uid="113" uid_parent="root" inputs="number:112.nearest integer value" outputs="unsigned 32bit integer:113.unsigned 32bit integer"/>
+  <Node _name="Empty String/Path?" uid="114" uid_parent="root" inputs="string/path:101.value" outputs="empty?:114.empty?"/>
+  <Node _name="Not" uid="115" uid_parent="root" inputs="x:114.empty?" outputs=".not. x?:115.not"/>
+  <Node _name="Local Variable" element="Cikti Sinyalleri" uid="116" uid_parent="root" outputs="Cikti Sinyalleri:116.value"/>
+  <Node _name="To Variant" uid="117" uid_parent="root" inputs="anything:116.value" outputs="Variant:117.Variant"/>
+
+  <Structure _name="Case Structure" uid="120" uid_parent="root" selectin="115.not">
+    <Tunnel _id="In1" uid="121" uid_parent="120" inputs="value:101.value"/>
+    <Tunnel _id="In2" uid="122" uid_parent="120" inputs="value:110.error out"/>
+    <Tunnel _id="In3" uid="123" uid_parent="120" inputs="value:107.value"/>
+    <Tunnel _id="In4" uid="124" uid_parent="120" inputs="value:105.value"/>
+    <Tunnel _id="In5" uid="125" uid_parent="120" inputs="value:106.value"/>
+    <CaseFrame selector="True" selectout="" uid="130" uid_parent="120" label="Read the input CSV">
+      <Tunnel _id="In1" uid="131" uid_parent="130" outputs="value:131.value"/>
+      <Tunnel _id="In2" uid="132" uid_parent="130" outputs="value:132.value"/>
+      <Tunnel _id="In3" uid="133" uid_parent="130" outputs="value:"/>
+      <Tunnel _id="In4" uid="134" uid_parent="130" outputs="value:134.value"/>
+      <Tunnel _id="In5" uid="135" uid_parent="130" outputs="value:135.value"/>
+      <Constant _name="read format" type="string" uid="136" uid_parent="130" value="%f" outputs="value:136.value"/>
+      <Call uid="137" uid_parent="130" target="Read Delimited Spreadsheet (DBL).vi" inputs="file path (dialog if empty):131.value,format (%.3f):136.value,number of rows (all\3A-1):,start of read offset (chars.\3A0):,max characters/row  (no limit\3A0):,error in (no error):132.value,transpose? (F):,delimiter (\5Ct):135.value" outputs="new file path (Not A Path if cancelled):,all rows:137.all rows,first row:,mark after read (chars.):,EOF?:,error out:137.error out"/>
+      <Tunnel _id="Out1" uid="138" uid_parent="130" inputs="value:137.all rows"/>
+      <Tunnel _id="Out2" uid="139" uid_parent="130" inputs="value:137.error out"/>
+    </CaseFrame>
+    <CaseFrame selector="False" selectout="" uid="140" uid_parent="120" label="Live inputs from the panel">
+      <Tunnel _id="In1" uid="141" uid_parent="140" outputs="value:"/>
+      <Tunnel _id="In2" uid="142" uid_parent="140" outputs="value:142.value"/>
+      <Tunnel _id="In3" uid="143" uid_parent="140" outputs="value:143.value"/>
+      <Tunnel _id="In4" uid="144" uid_parent="140" outputs="value:"/>
+      <Tunnel _id="In5" uid="145" uid_parent="140" outputs="value:"/>
+      <Tunnel _id="Out1" uid="146" uid_parent="140" inputs="value:143.value"/>
+      <Tunnel _id="Out2" uid="147" uid_parent="140" inputs="value:142.value"/>
+    </CaseFrame>
+    <Tunnel _id="Out1" uid="126" uid_parent="120" outputs="value:126.value"/>
+    <Tunnel _id="Out2" uid="127" uid_parent="120" outputs="value:127.value"/>
+  </Structure>
+  <Node _name="Array Size" uid="150" uid_parent="root" inputs="array:126.value" outputs="size(s):150.size(s)"/>
+  <Node _name="Index Array" uid="151" uid_parent="root" inputs="array:150.size(s),index:108.value" outputs="element:151.element"/>
+
+  <Structure _name="While Loop" count="200.value" uid="200" uid_parent="root" label="One model step per iteration">
+    <Tunnel _id="In1" uid="201" uid_parent="200" inputs="value:110.Model out" outputs="value:201.value"/>
+    <Tunnel _id="In2" uid="202" uid_parent="200" inputs="value:110.Inport Rows" outputs="value:202.value"/>
+    <Tunnel _id="In3" uid="203" uid_parent="200" inputs="value:110.Inport Cols" outputs="value:203.value"/>
+    <Tunnel _id="In4" uid="204" uid_parent="200" inputs="value:110.Outport Rows" outputs="value:204.value"/>
+    <Tunnel _id="In5" uid="205" uid_parent="200" inputs="value:110.Outport Cols" outputs="value:205.value"/>
+    <Tunnel _id="In6" uid="206" uid_parent="200" inputs="value:117.Variant" outputs="value:206.value"/>
+    <Tunnel _id="In7" uid="207" uid_parent="200" inputs="value:116.value" outputs="value:207.value"/>
+    <Tunnel _id="In8" uid="208" uid_parent="200" inputs="value:126.value" outputs="value:208.value"/>
+    <Tunnel _id="In9" uid="209" uid_parent="200" inputs="value:115.not" outputs="value:209.value"/>
+    <Tunnel _id="In10" uid="210" uid_parent="200" inputs="value:151.element" outputs="value:210.value"/>
+    <Tunnel _id="In11" uid="211" uid_parent="200" inputs="value:113.unsigned 32bit integer" outputs="value:211.value"/>
+    <ShiftReg uid="212" uid_parent="200">
+      <Left uid="213" uid_parent="212" inputs="value:127.value" outputs="value:213.value"/>
+      <Right uid="214" uid_parent="212" inputs="value:244.error out" outputs="value:214.value"/>
+    </ShiftReg>
+    <ShiftReg uid="215" uid_parent="200">
+      <Left uid="216" uid_parent="215" inputs="value:107.value" outputs="value:216.value"/>
+      <Right uid="217" uid_parent="215" inputs="value:301.value" outputs="value:217.value"/>
+    </ShiftReg>
+    <Control _name="Girdi Sinyalleri" type="cluster{double._placeholder}" description="Model inputs, one element per Simulink inport (filled by slx2vi)." uid="220" uid_parent="200" value="[0]" outputs="value:220.value"/>
+    <Control _name="STOP" type="bool" style="latchWhenReleased" look="Stop Button" description="Ends the run; the model is unloaded." uid="221" uid_parent="200" value="false" outputs="value:221.value"/>
+    <Node _name="To Variant" uid="222" uid_parent="200" inputs="anything:220.value" outputs="Variant:222.Variant"/>
+
+    <Structure _name="Case Structure" uid="230" uid_parent="200" selectin="209.value">
+      <Tunnel _id="In1" uid="231" uid_parent="230" inputs="value:208.value"/>
+      <Tunnel _id="In2" uid="232" uid_parent="230" inputs="value:222.Variant"/>
+      <Tunnel _id="In3" uid="233" uid_parent="230" inputs="value:202.value"/>
+      <Tunnel _id="In4" uid="234" uid_parent="230" inputs="value:203.value"/>
+      <Tunnel _id="In5" uid="235" uid_parent="230" inputs="value:213.value"/>
+      <Tunnel _id="In6" uid="236" uid_parent="230" inputs="value:200.value"/>
+      <CaseFrame selector="True" selectout="" uid="240" uid_parent="230" label="CSV row i as the input cluster">
+        <Tunnel _id="In1" uid="241" uid_parent="240" outputs="value:241.value"/>
+        <Tunnel _id="In2" uid="242" uid_parent="240" outputs="value:242.value"/>
+        <Tunnel _id="In3" uid="243" uid_parent="240" outputs="value:243.value"/>
+        <Tunnel _id="In4" uid="245" uid_parent="240" outputs="value:245.value"/>
+        <Tunnel _id="In5" uid="246" uid_parent="240" outputs="value:246.value"/>
+        <Tunnel _id="In6" uid="247" uid_parent="240" outputs="value:247.value"/>
+        <Node _name="Index Array" dimensions="2" uid="248" uid_parent="240" inputs="array:241.value,index (row):247.value,disabled index (col):" outputs="subarray:248.subarray"/>
+        <Call uid="249" uid_parent="240" target="S2LV Unpack.vi" inputs="Outport Array:248.subarray,Rows:243.value,Cols:245.value,Type:242.value,error in:246.value" outputs="Outputs:249.Outputs,error out:249.error out"/>
+        <Tunnel _id="Out1" uid="250" uid_parent="240" inputs="value:249.Outputs"/>
+        <Tunnel _id="Out2" uid="251" uid_parent="240" inputs="value:249.error out"/>
+      </CaseFrame>
+      <CaseFrame selector="False" selectout="" uid="260" uid_parent="230" label="Live inputs">
+        <Tunnel _id="In1" uid="261" uid_parent="260" outputs="value:"/>
+        <Tunnel _id="In2" uid="262" uid_parent="260" outputs="value:262.value"/>
+        <Tunnel _id="In3" uid="263" uid_parent="260" outputs="value:"/>
+        <Tunnel _id="In4" uid="264" uid_parent="260" outputs="value:"/>
+        <Tunnel _id="In5" uid="265" uid_parent="260" outputs="value:265.value"/>
+        <Tunnel _id="In6" uid="266" uid_parent="260" outputs="value:"/>
+        <Tunnel _id="Out1" uid="267" uid_parent="260" inputs="value:262.value"/>
+        <Tunnel _id="Out2" uid="268" uid_parent="260" inputs="value:265.value"/>
+      </CaseFrame>
+      <Tunnel _id="Out1" uid="237" uid_parent="230" outputs="value:237.value"/>
+      <Tunnel _id="Out2" uid="238" uid_parent="230" outputs="value:238.value"/>
+    </Structure>
+
+    <Call uid="270" uid_parent="200" target="S2LV Pack.vi" inputs="Inputs:237.value,Rows:202.value,Cols:203.value,error in:238.value" outputs="Inport Array:270.Inport Array,error out:270.error out"/>
+    <Call uid="271" uid_parent="200" target="NI_MIT.lvlib:Model Interface Toolkit.lvclass:Take Model Time Step.vi" inputs="error in (no error):270.error out,Inport Array:270.Inport Array,Model in:201.value" outputs="error out:271.error out,Outport Array out:271.Outport Array out,Model out:"/>
+    <Call uid="272" uid_parent="200" target="S2LV Unpack.vi" inputs="Outport Array:271.Outport Array out,Rows:204.value,Cols:205.value,Type:206.value,error in:271.error out" outputs="Outputs:272.Outputs,error out:272.error out"/>
+    <Node _name="Variant To Data" uid="244" uid_parent="200" inputs="variant:272.Outputs,type:207.value,error in:272.error out" outputs="data:244.data,error out:244.error out"/>
+    <Indicator _name="Cikti Sinyalleri" type="cluster{double._placeholder}" description="Model outputs, one element per Simulink outport (filled by slx2vi)." uid="280" uid_parent="200" value="[0]" inputs="value:244.data"/>
+    <Node _name="Increment" uid="281" uid_parent="200" inputs="x:200.value" outputs="x+1:281.x+1"/>
+    <Indicator _name="Adim" type="int32" description="Model steps taken." uid="282" uid_parent="200" value="0" inputs="value:281.x+1"/>
+
+    <Structure _name="Case Structure" uid="290" uid_parent="200" selectin="209.value">
+      <Tunnel _id="In1" uid="291" uid_parent="290" inputs="value:216.value"/>
+      <Tunnel _id="In2" uid="292" uid_parent="290" inputs="value:271.Outport Array out"/>
+      <Tunnel _id="In3" uid="293" uid_parent="290" inputs="value:211.value"/>
+      <Tunnel _id="In4" uid="294" uid_parent="290" inputs="value:281.x+1"/>
+      <Tunnel _id="In5" uid="295" uid_parent="290" inputs="value:210.value"/>
+      <CaseFrame selector="True" selectout="" uid="310" uid_parent="290" label="Keep the outputs; end after the last row">
+        <Tunnel _id="In1" uid="311" uid_parent="310" outputs="value:311.value"/>
+        <Tunnel _id="In2" uid="312" uid_parent="310" outputs="value:312.value"/>
+        <Tunnel _id="In3" uid="313" uid_parent="310" outputs="value:"/>
+        <Tunnel _id="In4" uid="314" uid_parent="310" outputs="value:314.value"/>
+        <Tunnel _id="In5" uid="315" uid_parent="310" outputs="value:315.value"/>
+        <Node _name="Build Array" uid="316" uid_parent="310" inputs="array:311.value,element:312.value" outputs="appended array:316.appended array"/>
+        <Node _name="Greater Or Equal?" uid="317" uid_parent="310" inputs="x:314.value,y:315.value" outputs="x &gt;= y?:317.x &gt;= y?"/>
+        <Tunnel _id="Out1" uid="318" uid_parent="310" inputs="value:316.appended array"/>
+        <Tunnel _id="Out2" uid="319" uid_parent="310" inputs="value:317.x &gt;= y?"/>
+      </CaseFrame>
+      <CaseFrame selector="False" selectout="" uid="320" uid_parent="290" label="Real time: wait for the next model period">
+        <Tunnel _id="In1" uid="321" uid_parent="320" outputs="value:321.value"/>
+        <Tunnel _id="In2" uid="322" uid_parent="320" outputs="value:"/>
+        <Tunnel _id="In3" uid="323" uid_parent="320" outputs="value:323.value"/>
+        <Tunnel _id="In4" uid="324" uid_parent="320" outputs="value:"/>
+        <Tunnel _id="In5" uid="325" uid_parent="320" outputs="value:"/>
+        <Node _name="Wait Until Next ms Multiple" uid="326" uid_parent="320" inputs="millisecond multiple:323.value" outputs="millisecond timer value:"/>
+        <Constant _name="go on" type="bool" uid="327" uid_parent="320" value="false" outputs="value:327.value"/>
+        <Tunnel _id="Out1" uid="328" uid_parent="320" inputs="value:321.value"/>
+        <Tunnel _id="Out2" uid="329" uid_parent="320" inputs="value:327.value"/>
+      </CaseFrame>
+      <Tunnel _id="Out1" uid="301" uid_parent="290" outputs="value:301.value"/>
+      <Tunnel _id="Out2" uid="302" uid_parent="290" outputs="value:302.value"/>
+    </Structure>
+
+    <Node _name="Unbundle By Name" fields="status" uid="330" uid_parent="200" inputs="input cluster:244.error out" outputs="status:330.status"/>
+    <Node _name="Or" uid="331" uid_parent="200" inputs="x:221.value,y:330.status" outputs="x .or. y?:331.x .or. y?"/>
+    <Node _name="Or" uid="332" uid_parent="200" inputs="x:331.x .or. y?,y:302.value" outputs="x .or. y?:332.x .or. y?"/>
+    <Condition uid="333" uid_parent="200" value="stop" inputs="value:332.x .or. y?"/>
+  </Structure>
+
+  <Call uid="400" uid_parent="root" target="S2LV Close.vi" inputs="Model in:110.Model out,error in:214.value" outputs="error out:400.error out"/>
+  <Node _name="Empty String/Path?" uid="401" uid_parent="root" inputs="string/path:102.value" outputs="empty?:401.empty?"/>
+  <Structure _name="Case Structure" uid="410" uid_parent="root" selectin="401.empty?">
+    <Tunnel _id="In1" uid="411" uid_parent="410" inputs="value:102.value"/>
+    <Tunnel _id="In2" uid="412" uid_parent="410" inputs="value:217.value"/>
+    <Tunnel _id="In3" uid="413" uid_parent="410" inputs="value:400.error out"/>
+    <Tunnel _id="In4" uid="414" uid_parent="410" inputs="value:105.value"/>
+    <Tunnel _id="In5" uid="415" uid_parent="410" inputs="value:106.value"/>
+    <CaseFrame selector="False" selectout="" uid="420" uid_parent="410" label="Write the output CSV">
+      <Tunnel _id="In1" uid="421" uid_parent="420" outputs="value:421.value"/>
+      <Tunnel _id="In2" uid="422" uid_parent="420" outputs="value:422.value"/>
+      <Tunnel _id="In3" uid="423" uid_parent="420" outputs="value:423.value"/>
+      <Tunnel _id="In4" uid="424" uid_parent="420" outputs="value:424.value"/>
+      <Tunnel _id="In5" uid="425" uid_parent="420" outputs="value:425.value"/>
+      <Call uid="426" uid_parent="420" target="Write Delimited Spreadsheet (DBL).vi" inputs="file path (dialog if empty):421.value,format (%.3f):424.value,2D data:422.value,1D data:,append to file? (new file\3AF):,error in (no error):423.value,transpose? (no\3AF):,delimiter (\5Ct):425.value" outputs="new file path (Not A Path if cancelled):,error out:426.error out"/>
+      <Tunnel _id="Out1" uid="427" uid_parent="420" inputs="value:426.error out"/>
+    </CaseFrame>
+    <CaseFrame selector="True" selectout="" uid="430" uid_parent="410">
+      <Tunnel _id="In1" uid="431" uid_parent="430" outputs="value:"/>
+      <Tunnel _id="In2" uid="432" uid_parent="430" outputs="value:"/>
+      <Tunnel _id="In3" uid="433" uid_parent="430" outputs="value:433.value"/>
+      <Tunnel _id="In4" uid="434" uid_parent="430" outputs="value:"/>
+      <Tunnel _id="In5" uid="435" uid_parent="430" outputs="value:"/>
+      <Tunnel _id="Out1" uid="436" uid_parent="430" inputs="value:433.value"/>
+    </CaseFrame>
+    <Tunnel _id="Out1" uid="416" uid_parent="410" outputs="value:416.value"/>
+  </Structure>
+  <Indicator _name="Model Periyodu (s)" type="double" description="Step size reported by the model." uid="500" uid_parent="root" value="0" inputs="value:110.Period (s)"/>
+  <Indicator _name="error out" type="cluster{bool.status,int32.code,string.source}" description="First error of the run, else the unload or file error." uid="501" uid_parent="root" value="[false,0,]" inputs="value:416.value"/>
+</VI>

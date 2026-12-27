@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VI _name="S2LV Init.vi" description="Loads a VeriStand/MIT model (.vsmodel) and reports its period and, per inport and outport in index order, the port name (last part of the MIT path) and its size as rows x cols (scalar 1x1, vector n x 1). Part of slx2vi.">
+  <Control _name="Model Path" type="path" description="The .vsmodel file built from Simulink with veristand.tlc." uid="100" uid_parent="root" value="" conIdx="0" connection="required" outputs="value:100.value"/>
+  <Control _name="error in" type="cluster{bool.status,int32.code,string.source}" description="Error from earlier code." uid="101" uid_parent="root" value="[false,0,]" conIdx="11" connection="required" outputs="value:101.value"/>
+  <Constant _name="slash" type="string" uid="102" uid_parent="root" value="/" outputs="value:102.value"/>
+
+  <Call uid="110" uid_parent="root" target="NI_MIT.lvlib:Model Interface Toolkit.lvclass:Load Model.vi" inputs="error in (no error):101.value,Multirate Options:,Model Path:100.value" outputs="error out:110.error out,Model out:110.Model out"/>
+  <Call uid="111" uid_parent="root" target="NI_MIT.lvlib:Model Interface Toolkit.lvclass:Get Model Period.vi" inputs="error in:110.error out,Model in:110.Model out" outputs="error out:111.error out,Model Period (s):111.Model Period (s),Model out:111.Model out"/>
+  <Call uid="112" uid_parent="root" target="NI_MIT.lvlib:Model Interface Toolkit.lvclass:Get Inport Paths.vi" inputs="error in (no error):111.error out,Model in:111.Model out" outputs="error out:112.error out,Inport Paths:112.Inport Paths,Model out:112.Model out"/>
+  <Call uid="113" uid_parent="root" target="NI_MIT.lvlib:Model Interface Toolkit.lvclass:Get Outport Paths.vi" inputs="error in (no error):112.error out,Model in:112.Model out" outputs="error out:113.error out,Outport Paths:113.Outport Paths,Model out:113.Model out"/>
+
+  <Structure _name="For Loop" count="200.value" maxin="" maxout="" uid="200" uid_parent="root" label="Inports: name and rows x cols">
+    <Tunnel _id="In1" uid="201" uid_parent="200" mode="index" inputs="value:112.Inport Paths" outputs="value:201.value"/>
+    <Tunnel _id="In2" uid="202" uid_parent="200" inputs="value:113.Model out" outputs="value:202.value"/>
+    <Tunnel _id="In3" uid="203" uid_parent="200" inputs="value:102.value" outputs="value:203.value"/>
+    <ShiftReg uid="204" uid_parent="200">
+      <Left uid="205" uid_parent="204" inputs="value:113.error out" outputs="value:205.value"/>
+      <Right uid="206" uid_parent="204" inputs="value:210.error out" outputs="value:206.value"/>
+    </ShiftReg>
+    <Call uid="210" uid_parent="200" target="NI_MIT.lvlib:Model Interface Toolkit.lvclass:Get Inport Information by Index.vi" inputs="error in (no error):205.value,Model in:202.value,Inport Index:200.value" outputs="Model out:,Inport Information:210.Inport Information,Found?:,error out:210.error out"/>
+    <Node _name="Unbundle By Name" fields="Dimensions" uid="211" uid_parent="200" inputs="input cluster:210.Inport Information" outputs="Dimensions:211.Dimensions"/>
+    <Node _name="Array Size" uid="212" uid_parent="200" inputs="array:211.Dimensions" outputs="size(s):212.size(s)"/>
+    <Constant _name="zero" type="int32" uid="213" uid_parent="200" value="0" outputs="value:213.value"/>
+    <Constant _name="one" type="int32" uid="214" uid_parent="200" value="1" outputs="value:214.value"/>
+    <Constant _name="two" type="int32" uid="215" uid_parent="200" value="2" outputs="value:215.value"/>
+    <Node _name="Index Array" uid="216" uid_parent="200" inputs="array:211.Dimensions,index:213.value" outputs="element:216.element"/>
+    <Node _name="Index Array" uid="224" uid_parent="200" inputs="array:211.Dimensions,index:214.value" outputs="element:224.element"/>
+    <Node _name="Less?" uid="217" uid_parent="200" inputs="x:212.size(s),y:214.value" outputs="x &lt; y?:217.x &lt; y?"/>
+    <Node _name="Select" uid="218" uid_parent="200" inputs="t:214.value,s:217.x &lt; y?,f:216.element" outputs="s? t\3Af:218.s? t\3Af"/>
+    <Node _name="Less?" uid="219" uid_parent="200" inputs="x:212.size(s),y:215.value" outputs="x &lt; y?:219.x &lt; y?"/>
+    <Node _name="Select" uid="220" uid_parent="200" inputs="t:214.value,s:219.x &lt; y?,f:224.element" outputs="s? t\3Af:220.s? t\3Af"/>
+    <Node _name="Reverse String" uid="221" uid_parent="200" inputs="string:201.value" outputs="reversed:221.reversed"/>
+    <Node _name="Match Pattern" uid="222" uid_parent="200" inputs="string:221.reversed,regular expression:203.value,offset (0):" outputs="before substring:222.before substring,match substring:,after substring:,offset past match:"/>
+    <Node _name="Reverse String" uid="223" uid_parent="200" inputs="string:222.before substring" outputs="reversed:223.reversed"/>
+    <Tunnel _id="Out1" uid="230" uid_parent="200" mode="index" inputs="value:223.reversed" outputs="value:230.value"/>
+    <Tunnel _id="Out2" uid="231" uid_parent="200" mode="index" inputs="value:218.s? t\3Af" outputs="value:231.value"/>
+    <Tunnel _id="Out3" uid="232" uid_parent="200" mode="index" inputs="value:220.s? t\3Af" outputs="value:232.value"/>
+  </Structure>
+
+  <Structure _name="For Loop" count="300.value" maxin="" maxout="" uid="300" uid_parent="root" label="Outports: name and rows x cols">
+    <Tunnel _id="In1" uid="301" uid_parent="300" mode="index" inputs="value:113.Outport Paths" outputs="value:301.value"/>
+    <Tunnel _id="In2" uid="302" uid_parent="300" inputs="value:113.Model out" outputs="value:302.value"/>
+    <Tunnel _id="In3" uid="303" uid_parent="300" inputs="value:102.value" outputs="value:303.value"/>
+    <ShiftReg uid="304" uid_parent="300">
+      <Left uid="305" uid_parent="304" inputs="value:206.value" outputs="value:305.value"/>
+      <Right uid="306" uid_parent="304" inputs="value:310.error out" outputs="value:306.value"/>
+    </ShiftReg>
+    <Call uid="310" uid_parent="300" target="NI_MIT.lvlib:Model Interface Toolkit.lvclass:Get Outport Information by Index.vi" inputs="error in (no error):305.value,Model in:302.value,Outport Index:300.value" outputs="Model out:,Outport Information:310.Outport Information,Found?:,error out:310.error out"/>
+    <Node _name="Unbundle By Name" fields="Dimensions" uid="311" uid_parent="300" inputs="input cluster:310.Outport Information" outputs="Dimensions:311.Dimensions"/>
+    <Node _name="Array Size" uid="312" uid_parent="300" inputs="array:311.Dimensions" outputs="size(s):312.size(s)"/>
+    <Constant _name="zero" type="int32" uid="313" uid_parent="300" value="0" outputs="value:313.value"/>
+    <Constant _name="one" type="int32" uid="314" uid_parent="300" value="1" outputs="value:314.value"/>
+    <Constant _name="two" type="int32" uid="315" uid_parent="300" value="2" outputs="value:315.value"/>
+    <Node _name="Index Array" uid="316" uid_parent="300" inputs="array:311.Dimensions,index:313.value" outputs="element:316.element"/>
+    <Node _name="Index Array" uid="324" uid_parent="300" inputs="array:311.Dimensions,index:314.value" outputs="element:324.element"/>
+    <Node _name="Less?" uid="317" uid_parent="300" inputs="x:312.size(s),y:314.value" outputs="x &lt; y?:317.x &lt; y?"/>
+    <Node _name="Select" uid="318" uid_parent="300" inputs="t:314.value,s:317.x &lt; y?,f:316.element" outputs="s? t\3Af:318.s? t\3Af"/>
+    <Node _name="Less?" uid="319" uid_parent="300" inputs="x:312.size(s),y:315.value" outputs="x &lt; y?:319.x &lt; y?"/>
+    <Node _name="Select" uid="320" uid_parent="300" inputs="t:314.value,s:319.x &lt; y?,f:324.element" outputs="s? t\3Af:320.s? t\3Af"/>
+    <Node _name="Reverse String" uid="321" uid_parent="300" inputs="string:301.value" outputs="reversed:321.reversed"/>
+    <Node _name="Match Pattern" uid="322" uid_parent="300" inputs="string:321.reversed,regular expression:303.value,offset (0):" outputs="before substring:322.before substring,match substring:,after substring:,offset past match:"/>
+    <Node _name="Reverse String" uid="323" uid_parent="300" inputs="string:322.before substring" outputs="reversed:323.reversed"/>
+    <Tunnel _id="Out1" uid="330" uid_parent="300" mode="index" inputs="value:323.reversed" outputs="value:330.value"/>
+    <Tunnel _id="Out2" uid="331" uid_parent="300" mode="index" inputs="value:318.s? t\3Af" outputs="value:331.value"/>
+    <Tunnel _id="Out3" uid="332" uid_parent="300" mode="index" inputs="value:320.s? t\3Af" outputs="value:332.value"/>
+  </Structure>
+
+  <Indicator _name="Model out" type="ref{UDClassInst}" class="C:\5CProgram Files\5CNI\5CLVAddons\5Cmit\5C1\5Cvi.lib\5CModel Interface Toolkit\5CModel Interface Toolkit.lvclass" description="The loaded model; unload it with S2LV Close.vi." uid="400" uid_parent="root" value="" conIdx="4" connection="recommended" inputs="value:113.Model out"/>
+  <Indicator _name="Period (s)" type="double" description="Model step size reported by MIT." uid="401" uid_parent="root" value="0" conIdx="6" connection="recommended" inputs="value:111.Model Period (s)"/>
+  <Indicator _name="Inport Names" type="array{string}" description="Inport names in MIT index order." uid="402" uid_parent="root" value="[]" conIdx="8" connection="recommended" inputs="value:230.value"/>
+  <Indicator _name="Inport Rows" type="array{int32}" description="Rows of each inport." uid="403" uid_parent="root" value="[]" conIdx="10" connection="recommended" inputs="value:231.value"/>
+  <Indicator _name="Inport Cols" type="array{int32}" description="Columns of each inport." uid="404" uid_parent="root" value="[]" conIdx="1" connection="recommended" inputs="value:232.value"/>
+  <Indicator _name="Outport Names" type="array{string}" description="Outport names in MIT index order." uid="405" uid_parent="root" value="[]" conIdx="2" connection="recommended" inputs="value:330.value"/>
+  <Indicator _name="Outport Rows" type="array{int32}" description="Rows of each outport." uid="406" uid_parent="root" value="[]" conIdx="3" connection="recommended" inputs="value:331.value"/>
+  <Indicator _name="Outport Cols" type="array{int32}" description="Columns of each outport." uid="407" uid_parent="root" value="[]" conIdx="12" connection="recommended" inputs="value:332.value"/>
+  <Indicator _name="error out" type="cluster{bool.status,int32.code,string.source}" description="error in or the first MIT error." uid="408" uid_parent="root" value="[false,0,]" conIdx="15" connection="recommended" inputs="value:306.value"/>
+</VI>

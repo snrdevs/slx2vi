@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VI _name="S2LV Template RT.vi" description="slx2vi real-time template (cRIO / NI Linux RT). S2LV Generate VI.vi copies this VI and fills the two clusters with one element per model inport and outport; S2LV Make Timed Loop.vi then turns the step loop into a Timed Loop whose period is the model period. One model step per loop iteration: Girdi Sinyalleri -> Pack -> Take Model Time Step -> Unpack -> Cikti Sinyalleri. Stop with STOP so the model is always unloaded.">
+  <Control _name="Model Dosyasi" type="path" description="The model on the target, e.g. /home/lvuser/natinst/bin/model.vsmodel (set by slx2vi)." uid="100" uid_parent="root" value="" outputs="value:100.value"/>
+  <Constant _name="no error" type="cluster{bool.status,int32.code,string.source}" uid="103" uid_parent="root" value="[false,0,]" outputs="value:103.value"/>
+  <Constant _name="backslash" type="string" uid="104" uid_parent="root" value="\5C" outputs="value:104.value"/>
+  <Constant _name="slash" type="string" uid="105" uid_parent="root" value="/" outputs="value:105.value"/>
+  <Constant _name="colon" type="string" uid="106" uid_parent="root" value="\3A" outputs="value:106.value"/>
+  <Constant _name="starts with slash" type="string" uid="107" uid_parent="root" value="^/" outputs="value:107.value"/>
+  <Constant _name="zero" type="int32" uid="108" uid_parent="root" value="0" outputs="value:108.value"/>
+  <Constant _name="replace all" type="bool" uid="109" uid_parent="root" value="true" outputs="value:109.value"/>
+
+  <Node _name="Path To String" uid="90" uid_parent="root" inputs="path:100.value" outputs="string:90.string"/>
+  <Node _name="Match Pattern" uid="91" uid_parent="root" inputs="string:90.string,regular expression:106.value,offset (0):" outputs="before substring:,match substring:,after substring:,offset past match:91.offset past match"/>
+  <Node _name="Search and Replace String" uid="92" uid_parent="root" inputs="input string:90.string,search string:104.value,replace string:105.value,offset:,error in:103.value,replace all?:109.value,case sensitive?:" outputs="result string:92.result string,number of replacements:,offset past replacement:,error out:"/>
+  <Node _name="Match Pattern" uid="93" uid_parent="root" inputs="string:92.result string,regular expression:107.value,offset (0):" outputs="before substring:,match substring:,after substring:,offset past match:93.offset past match"/>
+  <Node _name="Concatenate Strings" uid="94" uid_parent="root" inputs="string:105.value,string:92.result string" outputs="concatenated string:94.concatenated string"/>
+  <Node _name="Greater Or Equal?" uid="95" uid_parent="root" inputs="x:93.offset past match,y:108.value" outputs="x &gt;= y?:95.x &gt;= y?"/>
+  <Node _name="Select" uid="96" uid_parent="root" inputs="t:92.result string,s:95.x &gt;= y?,f:94.concatenated string" outputs="s? t\3Af:96.s? t\3Af"/>
+  <Node _name="Greater Or Equal?" uid="97" uid_parent="root" inputs="x:91.offset past match,y:108.value" outputs="x &gt;= y?:97.x &gt;= y?"/>
+  <Node _name="Select" uid="98" uid_parent="root" inputs="t:90.string,s:97.x &gt;= y?,f:96.s? t\3Af" outputs="s? t\3Af:98.s? t\3Af"/>
+  <Node _name="String To Path" uid="99" uid_parent="root" inputs="string:98.s? t\3Af" outputs="path:99.path"/>
+
+  <Call uid="110" uid_parent="root" target="S2LV Init.vi" inputs="Model Path:99.path,error in:103.value" outputs="Model out:110.Model out,Period (s):110.Period (s),Inport Names:,Inport Rows:110.Inport Rows,Inport Cols:110.Inport Cols,Outport Names:,Outport Rows:110.Outport Rows,Outport Cols:110.Outport Cols,error out:110.error out"/>
+  <Node _name="Local Variable" element="Cikti Sinyalleri" uid="116" uid_parent="root" outputs="Cikti Sinyalleri:116.value"/>
+  <Node _name="To Variant" uid="117" uid_parent="root" inputs="anything:116.value" outputs="Variant:117.Variant"/>
+
+  <Structure _name="While Loop" count="200.value" uid="200" uid_parent="root" label="One model step per iteration (becomes a Timed Loop)">
+    <Tunnel _id="In1" uid="201" uid_parent="200" inputs="value:110.Model out" outputs="value:201.value"/>
+    <Tunnel _id="In2" uid="202" uid_parent="200" inputs="value:110.Inport Rows" outputs="value:202.value"/>
+    <Tunnel _id="In3" uid="203" uid_parent="200" inputs="value:110.Inport Cols" outputs="value:203.value"/>
+    <Tunnel _id="In4" uid="204" uid_parent="200" inputs="value:110.Outport Rows" outputs="value:204.value"/>
+    <Tunnel _id="In5" uid="205" uid_parent="200" inputs="value:110.Outport Cols" outputs="value:205.value"/>
+    <Tunnel _id="In6" uid="206" uid_parent="200" inputs="value:117.Variant" outputs="value:206.value"/>
+    <Tunnel _id="In7" uid="207" uid_parent="200" inputs="value:116.value" outputs="value:207.value"/>
+    <ShiftReg uid="212" uid_parent="200">
+      <Left uid="213" uid_parent="212" inputs="value:110.error out" outputs="value:213.value"/>
+      <Right uid="214" uid_parent="212" inputs="value:244.error out" outputs="value:214.value"/>
+    </ShiftReg>
+    <Control _name="Girdi Sinyalleri" type="cluster{double._placeholder}" description="Model inputs, one element per Simulink inport (filled by slx2vi)." uid="220" uid_parent="200" value="[0]" outputs="value:220.value"/>
+    <Control _name="STOP" type="bool" style="latchWhenReleased" look="Stop Button" description="Ends the run; the model is unloaded." uid="221" uid_parent="200" value="false" outputs="value:221.value"/>
+    <Node _name="To Variant" uid="222" uid_parent="200" inputs="anything:220.value" outputs="Variant:222.Variant"/>
+    <Call uid="270" uid_parent="200" target="S2LV Pack.vi" inputs="Inputs:222.Variant,Rows:202.value,Cols:203.value,error in:213.value" outputs="Inport Array:270.Inport Array,error out:270.error out"/>
+    <Call uid="271" uid_parent="200" target="NI_MIT.lvlib:Model Interface Toolkit.lvclass:Take Model Time Step.vi" inputs="error in (no error):270.error out,Inport Array:270.Inport Array,Model in:201.value" outputs="error out:271.error out,Outport Array out:271.Outport Array out,Model out:"/>
+    <Call uid="272" uid_parent="200" target="S2LV Unpack.vi" inputs="Outport Array:271.Outport Array out,Rows:204.value,Cols:205.value,Type:206.value,error in:271.error out" outputs="Outputs:272.Outputs,error out:272.error out"/>
+    <Node _name="Variant To Data" uid="244" uid_parent="200" inputs="variant:272.Outputs,type:207.value,error in:272.error out" outputs="data:244.data,error out:244.error out"/>
+    <Indicator _name="Cikti Sinyalleri" type="cluster{double._placeholder}" description="Model outputs, one element per Simulink outport (filled by slx2vi)." uid="280" uid_parent="200" value="[0]" inputs="value:244.data"/>
+    <Node _name="Increment" uid="281" uid_parent="200" inputs="x:200.value" outputs="x+1:281.x+1"/>
+    <Indicator _name="Adim" type="int32" description="Model steps taken." uid="282" uid_parent="200" value="0" inputs="value:281.x+1"/>
+    <Node _name="Unbundle By Name" fields="status" uid="330" uid_parent="200" inputs="input cluster:244.error out" outputs="status:330.status"/>
+    <Node _name="Or" uid="331" uid_parent="200" inputs="x:221.value,y:330.status" outputs="x .or. y?:331.x .or. y?"/>
+    <Condition uid="333" uid_parent="200" value="stop" inputs="value:331.x .or. y?"/>
+  </Structure>
+
+  <Call uid="400" uid_parent="root" target="S2LV Close.vi" inputs="Model in:110.Model out,error in:214.value" outputs="error out:400.error out"/>
+  <Indicator _name="Model Periyodu (s)" type="double" description="Step size reported by the model." uid="500" uid_parent="root" value="0" inputs="value:110.Period (s)"/>
+  <Indicator _name="error out" type="cluster{bool.status,int32.code,string.source}" description="First error of the run, else the unload error." uid="501" uid_parent="root" value="[false,0,]" inputs="value:400.error out"/>
+</VI>

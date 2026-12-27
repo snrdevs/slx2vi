@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VI _name="S2LV Find Node.vi" description="Returns the first node on a diagram (top level only) whose VI Server class name equals Class Name, e.g. WhileLoop or TimedLoop. Error 1 if there is none. Part of slx2vi.">
+  <Control _name="Diagram" type="ref{LV.Diagram}" description="Block diagram to search." uid="100" uid_parent="root" value="" conIdx="0" connection="required" outputs="value:100.value"/>
+  <Control _name="Class Name" type="string" description="VI Server class name to look for." uid="101" uid_parent="root" value="" conIdx="1" connection="required" outputs="value:101.value"/>
+  <Control _name="error in" type="cluster{bool.status,int32.code,string.source}" description="Error from earlier code." uid="102" uid_parent="root" value="[false,0,]" conIdx="11" connection="required" outputs="value:102.value"/>
+  <Node _name="Property Node" fields="read+Nodes[]" type="{LV.Diagram}" uid="110" uid_parent="root" inputs="reference:100.value,error in (no error):102.value" outputs="reference out:,error out:110.error out,Nodes[]:110.Nodes[]"/>
+  <Structure _name="For Loop" count="" maxin="" maxout="" uid="200" uid_parent="root" label="Class name of every node">
+    <Tunnel _id="In1" uid="201" uid_parent="200" mode="index" inputs="value:110.Nodes[]" outputs="value:201.value"/>
+    <ShiftReg uid="202" uid_parent="200">
+      <Left uid="203" uid_parent="202" inputs="value:110.error out" outputs="value:203.value"/>
+      <Right uid="204" uid_parent="202" inputs="value:205.error out" outputs="value:204.value"/>
+    </ShiftReg>
+    <Node _name="Property Node" fields="read+Class Name" type="{LV.Node}" uid="205" uid_parent="200" inputs="reference:201.value,error in (no error):203.value" outputs="reference out:,error out:205.error out,Class Name:205.Class Name"/>
+    <Tunnel _id="Out1" uid="206" uid_parent="200" mode="index" inputs="value:205.Class Name" outputs="value:206.value"/>
+  </Structure>
+  <Node _name="Search 1D Array" uid="210" uid_parent="root" inputs="1D array:206.value,element:101.value,start index (0):" outputs="index of element:210.index of element"/>
+  <Node _name="Index Array" uid="211" uid_parent="root" inputs="array:110.Nodes[],index:210.index of element" outputs="element:211.element"/>
+  <Node _name="Less Than 0?" uid="212" uid_parent="root" inputs="x:210.index of element" outputs="x &lt; 0?:212.x &lt; 0?"/>
+  <Constant _name="code" type="int32" uid="213" uid_parent="root" value="1" outputs="value:213.value"/>
+  <Constant _name="message" type="string" uid="214" uid_parent="root" value="S2LV Find Node.vi: no node of this class on the diagram" outputs="value:214.value"/>
+  <Call uid="215" uid_parent="root" target="Error Cluster From Error Code.vi" inputs="error code (0):213.value,error message (&quot;&quot;):214.value,show call chain? (False):,error in (no error):204.value,is warning? (False):" outputs="error out:215.error out"/>
+  <Node _name="Select" uid="216" uid_parent="root" inputs="t:215.error out,s:212.x &lt; 0?,f:204.value" outputs="s? t\3Af:216.s? t\3Af"/>
+  <Indicator _name="Node" type="ref{LV.Node}" description="The node found." uid="300" uid_parent="root" value="" conIdx="3" connection="recommended" inputs="value:211.element"/>
+  <Indicator _name="error out" type="cluster{bool.status,int32.code,string.source}" description="error in, a scripting error, or error 1 when nothing matched." uid="301" uid_parent="root" value="[false,0,]" conIdx="15" connection="recommended" inputs="value:216.s? t\3Af"/>
+</VI>

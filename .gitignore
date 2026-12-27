@@ -1,0 +1,22 @@
+# Google Drive / Windows
+desktop.ini
+Thumbs.db
+
+# MATLAB / Simulink önbelleği
+*.asv
+*.autosave
+*.slxc
+slprj/
+
+# slx2vi çıktıları (her derlemede yeniden üretilir)
+S2LV_*/
+*_veristand_rtw/
+*_build_log.txt
+*_deploy_log.txt
+*.vsmodel
+*.dll
+*.so
+
+# LabVIEW yerel dosyaları
+*.aliases
+*.lvlps

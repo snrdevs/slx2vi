@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VI _name="S2LV Close.vi" description="Unloads the MIT model ALWAYS (Unload Model gets no error in, because NI's Unload skips the real unload on an incoming error and the model then stays loaded until LabVIEW restarts) and merges the run error with the unload error. Part of slx2vi.">
+  <Control _name="Model in" type="ref{UDClassInst}" class="C:\5CProgram Files\5CNI\5CLVAddons\5Cmit\5C1\5Cvi.lib\5CModel Interface Toolkit\5CModel Interface Toolkit.lvclass" description="The model from S2LV Init.vi." uid="100" uid_parent="root" value="" conIdx="0" connection="required" outputs="value:100.value"/>
+  <Control _name="error in" type="cluster{bool.status,int32.code,string.source}" description="Error of the run; reported first." uid="101" uid_parent="root" value="[false,0,]" conIdx="11" connection="required" outputs="value:101.value"/>
+  <Call uid="110" uid_parent="root" target="NI_MIT.lvlib:Model Interface Toolkit.lvclass:Unload Model.vi" inputs="error in (no error):,Model in:100.value" outputs="error out:110.error out"/>
+  <Node _name="Merge Errors" uid="111" uid_parent="root" inputs="error in:101.value,error in:110.error out" outputs="error out:111.error out"/>
+  <Indicator _name="error out" type="cluster{bool.status,int32.code,string.source}" description="error in, else the unload error." uid="200" uid_parent="root" value="[false,0,]" conIdx="15" connection="recommended" inputs="value:111.error out"/>
+</VI>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VI _name="S2LV Make Timed Loop.vi" description="VI Scripting: in the VI at VI Path, opens the block diagram window (the replace needs it), replaces the first While Loop on the top-level diagram with a Timed Loop (as the right-click Replace with Timed Loop does), then wires constants to the Timed Loop input node: Period (ms) to its Period terminal and Priority to its Priority terminal. Closes the window and saves the VI. Terminal Names lists the input node's terminals. Part of slx2vi (cRIO / NI Linux RT template).">
+  <Control _name="VI Path" type="path" description="VI to change (saved in place)." uid="100" uid_parent="root" value="" conIdx="0" connection="required" outputs="value:100.value"/>
+  <Control _name="Period (ms)" type="uint32" description="Timed Loop period, 1 kHz clock." uid="101" uid_parent="root" value="1" conIdx="5" connection="recommended" outputs="value:101.value"/>
+  <Control _name="Priority" type="int32" description="Timed Loop priority." uid="102" uid_parent="root" value="100" conIdx="7" connection="recommended" outputs="value:102.value"/>
+  <Control _name="error in" type="cluster{bool.status,int32.code,string.source}" description="Error from earlier code." uid="103" uid_parent="root" value="[false,0,]" conIdx="11" connection="required" outputs="value:103.value"/>
+  <Constant _name="WhileLoop" type="string" uid="104" uid_parent="root" value="WhileLoop" outputs="value:104.value"/>
+  <Constant _name="TimedLoop" type="string" uid="105" uid_parent="root" value="TimedLoop" outputs="value:105.value"/>
+  <Constant _name="open" type="bool" uid="96" uid_parent="root" value="true" outputs="value:96.value"/>
+  <Constant _name="close" type="bool" uid="97" uid_parent="root" value="false" outputs="value:97.value"/>
+  <Constant type="ref{LV.WhileLoop}" uid="106" uid_parent="root" value="" outputs="value:106.value"/>
+  <Constant type="ref{LV.TimedLoop}" uid="107" uid_parent="root" value="" outputs="value:107.value"/>
+  <Node _name="To Variant" uid="108" uid_parent="root" inputs="anything:101.value" outputs="Variant:108.Variant"/>
+  <Node _name="To Variant" uid="109" uid_parent="root" inputs="anything:102.value" outputs="Variant:109.Variant"/>
+
+  <Node _name="Open VI Reference" uid="110" uid_parent="root" inputs="application reference (local):,vi path:100.value,options:,error in (no error):103.value,type specifier VI Refnum (for type only):,password (&quot;&quot;):" outputs="vi reference:110.vi reference,error out:110.error out"/>
+  <Node _name="Property Node" fields="write+Block Diagram Window:Open" type="{LV.VI}" uid="98" uid_parent="root" inputs="reference:110.vi reference,error in (no error):110.error out,Block Diagram Window\3AOpen:96.value" outputs="reference out:98.reference out,error out:98.error out"/>
+  <Node _name="Property Node" fields="read+Block Diagram" type="{LV.VI}" uid="111" uid_parent="root" inputs="reference:98.reference out,error in (no error):98.error out" outputs="reference out:111.reference out,error out:111.error out,Block Diagram:111.Block Diagram"/>
+  <Call uid="112" uid_parent="root" target="S2LV Find Node.vi" inputs="Diagram:111.Block Diagram,Class Name:104.value,error in:111.error out" outputs="Node:112.Node,error out:112.error out"/>
+  <Node _name="To More Specific Class" uid="113" uid_parent="root" inputs="reference:112.Node,error in:112.error out,target class:106.value" outputs="specific class reference:113.specific class reference,error out:113.error out"/>
+  <Node _name="Invoke Node" target="ReplaceWithTimeLoop" type="{LV.WhileLoop}" uid="114" uid_parent="root" inputs="reference:113.specific class reference,error in (no error):113.error out" outputs="reference out:,error out:114.error out"/>
+  <Call uid="115" uid_parent="root" target="S2LV Find Node.vi" inputs="Diagram:111.Block Diagram,Class Name:105.value,error in:114.error out" outputs="Node:115.Node,error out:115.error out"/>
+  <Node _name="To More Specific Class" uid="116" uid_parent="root" inputs="reference:115.Node,error in:115.error out,target class:107.value" outputs="specific class reference:116.specific class reference,error out:116.error out"/>
+  <Node _name="Property Node" fields="read+ConfigurationNode" type="{LV.TimedLoop}" uid="117" uid_parent="root" inputs="reference:116.specific class reference,error in (no error):116.error out" outputs="reference out:,error out:117.error out,ConfigurationNode:117.ConfigurationNode"/>
+  <Node _name="Property Node" fields="read+Terminals[]" type="{LV.Node}" uid="118" uid_parent="root" inputs="reference:117.ConfigurationNode,error in (no error):117.error out" outputs="reference out:,error out:118.error out,Terminals[]:118.Terminals[]"/>
+  <Constant _name="Period" type="string" uid="119" uid_parent="root" value="Period" outputs="value:119.value"/>
+  <Constant _name="Priority" type="string" uid="120" uid_parent="root" value="Priority" outputs="value:120.value"/>
+
+  <Structure _name="For Loop" count="" maxin="" maxout="" uid="500" uid_parent="root" label="Constants on the Period and Priority terminals">
+    <Tunnel _id="In1" uid="501" uid_parent="500" mode="index" inputs="value:118.Terminals[]" outputs="value:501.value"/>
+    <Tunnel _id="In2" uid="502" uid_parent="500" inputs="value:119.value" outputs="value:502.value"/>
+    <Tunnel _id="In3" uid="503" uid_parent="500" inputs="value:120.value" outputs="value:503.value"/>
+    <Tunnel _id="In4" uid="504" uid_parent="500" inputs="value:108.Variant" outputs="value:504.value"/>
+    <Tunnel _id="In5" uid="505" uid_parent="500" inputs="value:109.Variant" outputs="value:505.value"/>
+    <ShiftReg uid="506" uid_parent="500">
+      <Left uid="507" uid_parent="506" inputs="value:118.error out" outputs="value:507.value"/>
+      <Right uid="508" uid_parent="506" inputs="value:521.value" outputs="value:508.value"/>
+    </ShiftReg>
+    <Node _name="Property Node" fields="read+Name" type="{LV.Terminal}" uid="510" uid_parent="500" inputs="reference:501.value,error in (no error):507.value" outputs="reference out:510.reference out,error out:510.error out,Name:510.Name"/>
+    <Node _name="Equal?" uid="511" uid_parent="500" inputs="x:510.Name,y:502.value" outputs="x = y?:511.x = y?"/>
+    <Node _name="Equal?" uid="512" uid_parent="500" inputs="x:510.Name,y:503.value" outputs="x = y?:512.x = y?"/>
+    <Node _name="Or" uid="513" uid_parent="500" inputs="x:511.x = y?,y:512.x = y?" outputs="x .or. y?:513.x .or. y?"/>
+    <Node _name="Select" uid="514" uid_parent="500" inputs="t:504.value,s:511.x = y?,f:505.value" outputs="s? t\3Af:514.s? t\3Af"/>
+    <Structure _name="Case Structure" uid="520" uid_parent="500" selectin="513.x .or. y?">
+      <Tunnel _id="In1" uid="522" uid_parent="520" inputs="value:510.reference out"/>
+      <Tunnel _id="In2" uid="523" uid_parent="520" inputs="value:510.error out"/>
+      <Tunnel _id="In3" uid="524" uid_parent="520" inputs="value:514.s? t\3Af"/>
+      <CaseFrame selector="True" selectout="" uid="530" uid_parent="520" label="Wire a constant">
+        <Tunnel _id="In1" uid="531" uid_parent="530" outputs="value:531.value"/>
+        <Tunnel _id="In2" uid="532" uid_parent="530" outputs="value:532.value"/>
+        <Tunnel _id="In3" uid="533" uid_parent="530" outputs="value:533.value"/>
+        <Node _name="Invoke Node" target="Create Constant" type="{LV.Terminal}" uid="534" uid_parent="530" inputs="reference:531.value,error in (no error):532.value,Value:533.value" outputs="reference out:,error out:534.error out,Create Constant:"/>
+        <Tunnel _id="Out1" uid="535" uid_parent="530" inputs="value:534.error out"/>
+      </CaseFrame>
+      <CaseFrame selector="False" selectout="" uid="540" uid_parent="520">
+        <Tunnel _id="In1" uid="541" uid_parent="540" outputs="value:"/>
+        <Tunnel _id="In2" uid="542" uid_parent="540" outputs="value:542.value"/>
+        <Tunnel _id="In3" uid="543" uid_parent="540" outputs="value:"/>
+        <Tunnel _id="Out1" uid="544" uid_parent="540" inputs="value:542.value"/>
+      </CaseFrame>
+      <Tunnel _id="Out1" uid="521" uid_parent="520" outputs="value:521.value"/>
+    </Structure>
+    <Tunnel _id="Out1" uid="550" uid_parent="500" mode="index" inputs="value:510.Name" outputs="value:550.value"/>
+  </Structure>
+
+  <Node _name="Property Node" fields="write+Block Diagram Window:Open" type="{LV.VI}" uid="99" uid_parent="root" inputs="reference:111.reference out,error in (no error):508.value,Block Diagram Window\3AOpen:97.value" outputs="reference out:99.reference out,error out:99.error out"/>
+  <Constant _name="save in place" type="bool" uid="600" uid_parent="root" value="false" outputs="value:600.value"/>
+  <Node _name="Invoke Node" target="Save.Instrument" type="{LV.VI}" uid="601" uid_parent="root" inputs="reference:99.reference out,error in (no error):99.error out,Path to saved file:,Save a Copy:600.value,Without Diagram:" outputs="reference out:601.reference out,error out:601.error out"/>
+  <Node _name="Close Reference" uid="602" uid_parent="root" inputs="reference:601.reference out,error in (no error):601.error out" outputs="error out:602.error out"/>
+  <Indicator _name="Terminal Names" type="array{string}" description="Terminals of the Timed Loop input node (diagnostic)." uid="610" uid_parent="root" value="[]" conIdx="4" connection="recommended" inputs="value:550.value"/>
+  <Indicator _name="error out" type="cluster{bool.status,int32.code,string.source}" description="error in or the first scripting error." uid="611" uid_parent="root" value="[false,0,]" conIdx="15" connection="recommended" inputs="value:602.error out"/>
+</VI>

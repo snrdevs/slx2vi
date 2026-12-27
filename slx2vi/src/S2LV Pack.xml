@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VI _name="S2LV Pack.vi" description="Turns the panel's input cluster (as a variant) into MIT's flat inport array. Each cluster element is one model inport in index order: a DBL scalar (1x1), a 1D DBL array (n x 1 or 1 x n) or a 2D DBL array (rows x cols, written column-major like Simulink). Arrays are padded with zeros or cut to the port size. Part of slx2vi.">
+  <Control _name="Inputs" type="variant" description="The input cluster, through To Variant." uid="100" uid_parent="root" value="" conIdx="0" connection="required" outputs="value:100.value"/>
+  <Control _name="Rows" type="array{int32}" description="Rows of each inport (S2LV Init.vi)." uid="101" uid_parent="root" value="[]" conIdx="5" connection="required" outputs="value:101.value"/>
+  <Control _name="Cols" type="array{int32}" description="Columns of each inport (S2LV Init.vi)." uid="102" uid_parent="root" value="[]" conIdx="7" connection="required" outputs="value:102.value"/>
+  <Control _name="error in" type="cluster{bool.status,int32.code,string.source}" description="Error from earlier code." uid="103" uid_parent="root" value="[false,0,]" conIdx="11" connection="required" outputs="value:103.value"/>
+  <Node _name="Variant To Flattened String" uid="110" uid_parent="root" inputs="Variant:100.value" outputs="type string:,data string:110.data string"/>
+  <Node _name="Multiply" uid="111" uid_parent="root" inputs="x:101.value,y:102.value" outputs="x*y:111.x*y"/>
+  <Node _name="Add Array Elements" uid="112" uid_parent="root" inputs="numeric array:111.x*y" outputs="sum:112.sum"/>
+  <Constant _name="zero dbl" type="double" uid="113" uid_parent="root" value="0" outputs="value:113.value"/>
+  <Node _name="Initialize Array" uid="114" uid_parent="root" inputs="element:113.value,dimension size:112.sum" outputs="initialized array:114.initialized array"/>
+  <Constant _name="offset 0" type="int32" uid="115" uid_parent="root" value="0" outputs="value:115.value"/>
+
+  <Structure _name="For Loop" count="" maxin="" maxout="" uid="200" uid_parent="root" label="One inport per iteration">
+    <Tunnel _id="In1" uid="201" uid_parent="200" mode="index" inputs="value:101.value" outputs="value:201.value"/>
+    <Tunnel _id="In2" uid="202" uid_parent="200" mode="index" inputs="value:102.value" outputs="value:202.value"/>
+    <Tunnel _id="In3" uid="203" uid_parent="200" mode="index" inputs="value:111.x*y" outputs="value:203.value"/>
+    <ShiftReg uid="210" uid_parent="200">
+      <Left uid="211" uid_parent="210" inputs="value:110.data string" outputs="value:211.value"/>
+      <Right uid="212" uid_parent="210" inputs="value:302.value" outputs="value:212.value"/>
+    </ShiftReg>
+    <ShiftReg uid="213" uid_parent="200">
+      <Left uid="214" uid_parent="213" inputs="value:114.initialized array" outputs="value:214.value"/>
+      <Right uid="215" uid_parent="213" inputs="value:240.output array" outputs="value:215.value"/>
+    </ShiftReg>
+    <ShiftReg uid="216" uid_parent="200">
+      <Left uid="217" uid_parent="216" inputs="value:115.value" outputs="value:217.value"/>
+      <Right uid="218" uid_parent="216" inputs="value:241.x+y" outputs="value:218.value"/>
+    </ShiftReg>
+    <ShiftReg uid="219" uid_parent="200">
+      <Left uid="220" uid_parent="219" inputs="value:103.value" outputs="value:220.value"/>
+      <Right uid="221" uid_parent="219" inputs="value:303.value" outputs="value:221.value"/>
+    </ShiftReg>
+    <Constant _name="k0" type="int32" uid="230" uid_parent="200" value="0" outputs="value:230.value"/>
+    <Constant _name="k1" type="int32" uid="231" uid_parent="200" value="1" outputs="value:231.value"/>
+    <Constant _name="k2" type="int32" uid="232" uid_parent="200" value="2" outputs="value:232.value"/>
+    <Node _name="Equal?" uid="233" uid_parent="200" inputs="x:203.value,y:231.value" outputs="x = y?:233.x = y?"/>
+    <Node _name="Equal?" uid="234" uid_parent="200" inputs="x:201.value,y:231.value" outputs="x = y?:234.x = y?"/>
+    <Node _name="Equal?" uid="235" uid_parent="200" inputs="x:202.value,y:231.value" outputs="x = y?:235.x = y?"/>
+    <Node _name="Or" uid="236" uid_parent="200" inputs="x:234.x = y?,y:235.x = y?" outputs="x .or. y?:236.x .or. y?"/>
+    <Node _name="Select" uid="237" uid_parent="200" inputs="t:231.value,s:236.x .or. y?,f:232.value" outputs="s? t\3Af:237.s? t\3Af"/>
+    <Node _name="Select" uid="238" uid_parent="200" inputs="t:230.value,s:233.x = y?,f:237.s? t\3Af" outputs="s? t\3Af:238.s? t\3Af"/>
+
+    <Structure _name="Case Structure" uid="300" uid_parent="200" selectin="238.s? t\3Af">
+      <Tunnel _id="In1" uid="304" uid_parent="300" inputs="value:211.value"/>
+      <Tunnel _id="In2" uid="305" uid_parent="300" inputs="value:203.value"/>
+      <Tunnel _id="In3" uid="306" uid_parent="300" inputs="value:220.value"/>
+      <CaseFrame selector="0" selectout="" uid="310" uid_parent="300" label="Scalar">
+        <Tunnel _id="In1" uid="311" uid_parent="310" outputs="value:311.value"/>
+        <Tunnel _id="In2" uid="312" uid_parent="310" outputs="value:"/>
+        <Tunnel _id="In3" uid="313" uid_parent="310" outputs="value:313.value"/>
+        <Constant _name="dbl type" type="double" uid="314" uid_parent="310" value="0" outputs="value:314.value"/>
+        <Node _name="Unflatten From String" uid="315" uid_parent="310" inputs="binary string:311.value,type:314.value,data includes array or string size? (T):,byte order (0\3Abig-endian\2C network order):,error in (no error):313.value" outputs="rest of the binary string:315.rest of the binary string,value:315.value,error out:315.error out"/>
+        <Node _name="Build Array" uid="316" uid_parent="310" inputs="element:315.value" outputs="appended array:316.appended array"/>
+        <Tunnel _id="Out1" uid="317" uid_parent="310" inputs="value:316.appended array"/>
+        <Tunnel _id="Out2" uid="318" uid_parent="310" inputs="value:315.rest of the binary string"/>
+        <Tunnel _id="Out3" uid="319" uid_parent="310" inputs="value:315.error out"/>
+      </CaseFrame>
+      <CaseFrame selector="1" selectout="" uid="320" uid_parent="300" label="Vector">
+        <Tunnel _id="In1" uid="321" uid_parent="320" outputs="value:321.value"/>
+        <Tunnel _id="In2" uid="322" uid_parent="320" outputs="value:322.value"/>
+        <Tunnel _id="In3" uid="323" uid_parent="320" outputs="value:323.value"/>
+        <Constant _name="1D type" type="array{double}" uid="324" uid_parent="320" value="[]" outputs="value:324.value"/>
+        <Node _name="Unflatten From String" uid="325" uid_parent="320" inputs="binary string:321.value,type:324.value,data includes array or string size? (T):,byte order (0\3Abig-endian\2C network order):,error in (no error):323.value" outputs="rest of the binary string:325.rest of the binary string,value:325.value,error out:325.error out"/>
+        <Node _name="Reshape Array" uid="326" uid_parent="320" inputs="array:325.value,dimension size:322.value" outputs="output array:326.output array"/>
+        <Tunnel _id="Out1" uid="327" uid_parent="320" inputs="value:326.output array"/>
+        <Tunnel _id="Out2" uid="328" uid_parent="320" inputs="value:325.rest of the binary string"/>
+        <Tunnel _id="Out3" uid="329" uid_parent="320" inputs="value:325.error out"/>
+      </CaseFrame>
+      <CaseFrame selector="Default" selectout="" uid="330" uid_parent="300" label="Matrix: transpose so the flat array is column-major">
+        <Tunnel _id="In1" uid="331" uid_parent="330" outputs="value:331.value"/>
+        <Tunnel _id="In2" uid="332" uid_parent="330" outputs="value:332.value"/>
+        <Tunnel _id="In3" uid="333" uid_parent="330" outputs="value:333.value"/>
+        <Constant _name="2D type" type="array.2{double}" uid="334" uid_parent="330" value="[]" outputs="value:334.value"/>
+        <Node _name="Unflatten From String" uid="335" uid_parent="330" inputs="binary string:331.value,type:334.value,data includes array or string size? (T):,byte order (0\3Abig-endian\2C network order):,error in (no error):333.value" outputs="rest of the binary string:335.rest of the binary string,value:335.value,error out:335.error out"/>
+        <Node _name="Transpose 2D Array" uid="336" uid_parent="330" inputs="2D array:335.value" outputs="transposed array:336.transposed array"/>
+        <Node _name="Reshape Array" uid="337" uid_parent="330" inputs="array:336.transposed array,dimension size:332.value" outputs="output array:337.output array"/>
+        <Tunnel _id="Out1" uid="338" uid_parent="330" inputs="value:337.output array"/>
+        <Tunnel _id="Out2" uid="339" uid_parent="330" inputs="value:335.rest of the binary string"/>
+        <Tunnel _id="Out3" uid="340" uid_parent="330" inputs="value:335.error out"/>
+      </CaseFrame>
+      <Tunnel _id="Out1" uid="301" uid_parent="300" outputs="value:301.value"/>
+      <Tunnel _id="Out2" uid="302" uid_parent="300" outputs="value:302.value"/>
+      <Tunnel _id="Out3" uid="303" uid_parent="300" outputs="value:303.value"/>
+    </Structure>
+    <Node _name="Replace Array Subset" uid="240" uid_parent="200" inputs="array:214.value,index:217.value,new element/subarray:301.value" outputs="output array:240.output array"/>
+    <Node _name="Add" uid="241" uid_parent="200" inputs="x:217.value,y:203.value" outputs="x+y:241.x+y"/>
+  </Structure>
+
+  <Indicator _name="Inport Array" type="array{double}" description="Flat inport array for Take Model Time Step." uid="400" uid_parent="root" value="[]" conIdx="4" connection="recommended" inputs="value:215.value"/>
+  <Indicator _name="error out" type="cluster{bool.status,int32.code,string.source}" description="error in, or an unflatten error (the cluster does not match the ports)." uid="401" uid_parent="root" value="[false,0,]" conIdx="15" connection="recommended" inputs="value:221.value"/>
+</VI>

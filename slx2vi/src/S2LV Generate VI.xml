@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VI _name="S2LV Generate VI.vi" description="slx2vi generator. Reads the ports of a .vsmodel with MIT (names, rows x cols), saves S2LV Template.vi under Hedef VI, fills its Girdi Sinyalleri / Cikti Sinyalleri clusters with one element per inport / outport by VI Scripting, puts the model path into Model Dosyasi, makes the values default and saves. The template file itself is not changed. Hedef VI must not be open in LabVIEW.">
+  <Control _name="Model Dosyasi" type="path" description="The .vsmodel built from Simulink with veristand.tlc." uid="100" uid_parent="root" value="" conIdx="0" connection="required" outputs="value:100.value"/>
+  <Control _name="Sablon VI" type="path" description="S2LV Template.vi." uid="101" uid_parent="root" value="" conIdx="5" connection="required" outputs="value:101.value"/>
+  <Control _name="Hedef VI" type="path" description="The VI to write (overwritten if it exists)." uid="102" uid_parent="root" value="" conIdx="7" connection="required" outputs="value:102.value"/>
+  <Control _name="error in" type="cluster{bool.status,int32.code,string.source}" description="Error from earlier code." uid="103" uid_parent="root" value="[false,0,]" conIdx="11" connection="required" outputs="value:103.value"/>
+  <Constant _name="Save a Copy" type="bool" uid="104" uid_parent="root" value="false" outputs="value:104.value"/>
+  <Constant _name="input cluster label" type="string" uid="105" uid_parent="root" value="Girdi Sinyalleri" outputs="value:105.value"/>
+  <Constant _name="output cluster label" type="string" uid="106" uid_parent="root" value="Cikti Sinyalleri" outputs="value:106.value"/>
+  <Constant _name="model path label" type="string" uid="107" uid_parent="root" value="Model Dosyasi" outputs="value:107.value"/>
+  <Constant type="ref{LV.Cluster}" uid="108" uid_parent="root" value="" outputs="value:108.value"/>
+  <Constant _name="gap" type="int32" uid="109" uid_parent="root" value="40" outputs="value:109.value"/>
+
+  <Control _name="Port Girdi Adlari" type="array{string}" description="Optional (NI Linux RT models, which Windows cannot load): inport names. Empty = read the ports from the model with MIT." uid="700" uid_parent="root" value="[]" outputs="value:700.value"/>
+  <Control _name="Port Girdi Satir" type="array{int32}" description="Optional: inport rows." uid="701" uid_parent="root" value="[]" outputs="value:701.value"/>
+  <Control _name="Port Girdi Sutun" type="array{int32}" description="Optional: inport columns." uid="702" uid_parent="root" value="[]" outputs="value:702.value"/>
+  <Control _name="Port Cikti Adlari" type="array{string}" description="Optional: outport names." uid="703" uid_parent="root" value="[]" outputs="value:703.value"/>
+  <Control _name="Port Cikti Satir" type="array{int32}" description="Optional: outport rows." uid="704" uid_parent="root" value="[]" outputs="value:704.value"/>
+  <Control _name="Port Cikti Sutun" type="array{int32}" description="Optional: outport columns." uid="705" uid_parent="root" value="[]" outputs="value:705.value"/>
+  <Control _name="VI icindeki Model Yolu" type="path" description="Optional: the model path the generated VI loads (e.g. /home/lvuser/natinst/bin/x.vsmodel on a cRIO). Empty = Model Dosyasi." uid="706" uid_parent="root" value="" outputs="value:706.value"/>
+  <Node _name="Empty Array?" uid="707" uid_parent="root" inputs="array:700.value" outputs="empty?:707.empty?"/>
+  <Node _name="Empty String/Path?" uid="708" uid_parent="root" inputs="string/path:706.value" outputs="empty?:708.empty?"/>
+  <Node _name="Select" uid="709" uid_parent="root" inputs="t:100.value,s:708.empty?,f:706.value" outputs="s? t\3Af:709.s? t\3Af"/>
+
+  <Structure _name="Case Structure" uid="710" uid_parent="root" selectin="707.empty?">
+    <Tunnel _id="In1" uid="711" uid_parent="710" inputs="value:100.value"/>
+    <Tunnel _id="In2" uid="712" uid_parent="710" inputs="value:103.value"/>
+    <Tunnel _id="In3" uid="713" uid_parent="710" inputs="value:700.value"/>
+    <Tunnel _id="In4" uid="714" uid_parent="710" inputs="value:701.value"/>
+    <Tunnel _id="In5" uid="715" uid_parent="710" inputs="value:702.value"/>
+    <Tunnel _id="In6" uid="716" uid_parent="710" inputs="value:703.value"/>
+    <Tunnel _id="In7" uid="717" uid_parent="710" inputs="value:704.value"/>
+    <Tunnel _id="In8" uid="718" uid_parent="710" inputs="value:705.value"/>
+    <CaseFrame selector="True" selectout="" uid="720" uid_parent="710" label="Read the ports from the model with MIT">
+      <Tunnel _id="In1" uid="721" uid_parent="720" outputs="value:721.value"/>
+      <Tunnel _id="In2" uid="722" uid_parent="720" outputs="value:722.value"/>
+      <Tunnel _id="In3" uid="723" uid_parent="720" outputs="value:"/>
+      <Tunnel _id="In4" uid="724" uid_parent="720" outputs="value:"/>
+      <Tunnel _id="In5" uid="725" uid_parent="720" outputs="value:"/>
+      <Tunnel _id="In6" uid="726" uid_parent="720" outputs="value:"/>
+      <Tunnel _id="In7" uid="727" uid_parent="720" outputs="value:"/>
+      <Tunnel _id="In8" uid="728" uid_parent="720" outputs="value:"/>
+      <Call uid="110" uid_parent="720" target="S2LV Init.vi" inputs="Model Path:721.value,error in:722.value" outputs="Model out:110.Model out,Period (s):,Inport Names:110.Inport Names,Inport Rows:110.Inport Rows,Inport Cols:110.Inport Cols,Outport Names:110.Outport Names,Outport Rows:110.Outport Rows,Outport Cols:110.Outport Cols,error out:110.error out"/>
+      <Call uid="111" uid_parent="720" target="S2LV Close.vi" inputs="Model in:110.Model out,error in:110.error out" outputs="error out:111.error out"/>
+      <Tunnel _id="Out1" uid="730" uid_parent="720" inputs="value:110.Inport Names"/>
+      <Tunnel _id="Out2" uid="731" uid_parent="720" inputs="value:110.Inport Rows"/>
+      <Tunnel _id="Out3" uid="732" uid_parent="720" inputs="value:110.Inport Cols"/>
+      <Tunnel _id="Out4" uid="733" uid_parent="720" inputs="value:110.Outport Names"/>
+      <Tunnel _id="Out5" uid="734" uid_parent="720" inputs="value:110.Outport Rows"/>
+      <Tunnel _id="Out6" uid="735" uid_parent="720" inputs="value:110.Outport Cols"/>
+      <Tunnel _id="Out7" uid="736" uid_parent="720" inputs="value:111.error out"/>
+    </CaseFrame>
+    <CaseFrame selector="False" selectout="" uid="740" uid_parent="710" label="Ports given by the caller">
+      <Tunnel _id="In1" uid="741" uid_parent="740" outputs="value:"/>
+      <Tunnel _id="In2" uid="742" uid_parent="740" outputs="value:742.value"/>
+      <Tunnel _id="In3" uid="743" uid_parent="740" outputs="value:743.value"/>
+      <Tunnel _id="In4" uid="744" uid_parent="740" outputs="value:744.value"/>
+      <Tunnel _id="In5" uid="745" uid_parent="740" outputs="value:745.value"/>
+      <Tunnel _id="In6" uid="746" uid_parent="740" outputs="value:746.value"/>
+      <Tunnel _id="In7" uid="747" uid_parent="740" outputs="value:747.value"/>
+      <Tunnel _id="In8" uid="748" uid_parent="740" outputs="value:748.value"/>
+      <Tunnel _id="Out1" uid="750" uid_parent="740" inputs="value:743.value"/>
+      <Tunnel _id="Out2" uid="751" uid_parent="740" inputs="value:744.value"/>
+      <Tunnel _id="Out3" uid="752" uid_parent="740" inputs="value:745.value"/>
+      <Tunnel _id="Out4" uid="753" uid_parent="740" inputs="value:746.value"/>
+      <Tunnel _id="Out5" uid="754" uid_parent="740" inputs="value:747.value"/>
+      <Tunnel _id="Out6" uid="755" uid_parent="740" inputs="value:748.value"/>
+      <Tunnel _id="Out7" uid="756" uid_parent="740" inputs="value:742.value"/>
+    </CaseFrame>
+    <Tunnel _id="Out1" uid="760" uid_parent="710" outputs="value:760.value"/>
+    <Tunnel _id="Out2" uid="761" uid_parent="710" outputs="value:761.value"/>
+    <Tunnel _id="Out3" uid="762" uid_parent="710" outputs="value:762.value"/>
+    <Tunnel _id="Out4" uid="763" uid_parent="710" outputs="value:763.value"/>
+    <Tunnel _id="Out5" uid="764" uid_parent="710" outputs="value:764.value"/>
+    <Tunnel _id="Out6" uid="765" uid_parent="710" outputs="value:765.value"/>
+    <Tunnel _id="Out7" uid="766" uid_parent="710" outputs="value:766.value"/>
+  </Structure>
+  <Node _name="Open VI Reference" uid="112" uid_parent="root" inputs="application reference (local):,vi path:101.value,options:,error in (no error):766.value,type specifier VI Refnum (for type only):,password (&quot;&quot;):" outputs="vi reference:112.vi reference,error out:112.error out"/>
+  <Node _name="Invoke Node" target="Save.Instrument" type="{LV.VI}" uid="113" uid_parent="root" inputs="reference:112.vi reference,error in (no error):112.error out,Path to saved file:102.value,Save a Copy:104.value,Without Diagram:" outputs="reference out:113.reference out,error out:113.error out"/>
+  <Node _name="Property Node" fields="read+Front Panel" type="{LV.VI}" uid="114" uid_parent="root" inputs="reference:113.reference out,error in (no error):113.error out" outputs="reference out:114.reference out,error out:114.error out,Front Panel:114.Front Panel"/>
+  <Node _name="Property Node" fields="read+Controls[]" type="{LV.Panel}" uid="115" uid_parent="root" inputs="reference:114.Front Panel,error in (no error):114.error out" outputs="reference out:115.reference out,error out:115.error out,Controls[]:115.Controls[]"/>
+
+  <Structure _name="For Loop" count="" maxin="" maxout="" uid="120" uid_parent="root" label="Labels of the front panel objects">
+    <Tunnel _id="In1" uid="121" uid_parent="120" mode="index" inputs="value:115.Controls[]" outputs="value:121.value"/>
+    <ShiftReg uid="122" uid_parent="120">
+      <Left uid="123" uid_parent="122" inputs="value:115.error out" outputs="value:123.value"/>
+      <Right uid="124" uid_parent="122" inputs="value:125.error out" outputs="value:124.value"/>
+    </ShiftReg>
+    <Node _name="Property Node" fields="read+Label.Text" type="{LV.Control}" uid="125" uid_parent="120" inputs="reference:121.value,error in (no error):123.value" outputs="reference out:,error out:125.error out,Label.Text:125.Label.Text"/>
+    <Tunnel _id="Out1" uid="126" uid_parent="120" mode="index" inputs="value:125.Label.Text" outputs="value:126.value"/>
+  </Structure>
+
+  <Node _name="Search 1D Array" uid="130" uid_parent="root" inputs="1D array:126.value,element:105.value,start index (0):" outputs="index of element:130.index of element"/>
+  <Node _name="Index Array" uid="131" uid_parent="root" inputs="array:115.Controls[],index:130.index of element" outputs="element:131.element"/>
+  <Node _name="To More Specific Class" uid="132" uid_parent="root" inputs="reference:131.element,target class:108.value,error in:124.value" outputs="specific class reference:132.specific class reference,error out:132.error out"/>
+  <Node _name="Search 1D Array" uid="133" uid_parent="root" inputs="1D array:126.value,element:106.value,start index (0):" outputs="index of element:133.index of element"/>
+  <Node _name="Index Array" uid="134" uid_parent="root" inputs="array:115.Controls[],index:133.index of element" outputs="element:134.element"/>
+  <Node _name="To More Specific Class" uid="135" uid_parent="root" inputs="reference:134.element,target class:108.value,error in:132.error out" outputs="specific class reference:135.specific class reference,error out:135.error out"/>
+  <Node _name="Search 1D Array" uid="136" uid_parent="root" inputs="1D array:126.value,element:107.value,start index (0):" outputs="index of element:136.index of element"/>
+  <Node _name="Index Array" uid="137" uid_parent="root" inputs="array:115.Controls[],index:136.index of element" outputs="element:137.element"/>
+
+  <Call uid="140" uid_parent="root" target="S2LV Fill Cluster.vi" inputs="Cluster:132.specific class reference,Names:760.value,Rows:761.value,Cols:762.value,error in:135.error out" outputs="error out:140.error out"/>
+  <Call uid="141" uid_parent="root" target="S2LV Fill Cluster.vi" inputs="Cluster:135.specific class reference,Names:763.value,Rows:764.value,Cols:765.value,error in:140.error out" outputs="error out:141.error out"/>
+  <Node _name="Property Node" fields="write+Value" type="{LV.Control}" uid="142" uid_parent="root" inputs="reference:137.element,error in (no error):141.error out,Value:709.s? t\3Af" outputs="reference out:,error out:142.error out"/>
+  <Node _name="Property Node" fields="read+Position:Left,read+Position:Top,read+Bounds:Area Width" type="{LV.Cluster}" uid="143" uid_parent="root" inputs="reference:132.specific class reference,error in (no error):142.error out" outputs="reference out:,error out:143.error out,Position\3ALeft:143.left,Position\3ATop:143.top,Bounds\3AArea Width:143.width"/>
+  <Node _name="Add" uid="144" uid_parent="root" inputs="x:143.left,y:143.width" outputs="x+y:144.x+y"/>
+  <Node _name="Add" uid="145" uid_parent="root" inputs="x:144.x+y,y:109.value" outputs="x+y:145.x+y"/>
+  <Node _name="Property Node" fields="write+Position:Left,write+Position:Top" type="{LV.Cluster}" uid="146" uid_parent="root" inputs="reference:135.specific class reference,error in (no error):143.error out,Position\3ALeft:145.x+y,Position\3ATop:143.top" outputs="reference out:,error out:146.error out"/>
+  <Node _name="Invoke Node" target="Default Vals.Make Curr Default" type="{LV.VI}" uid="147" uid_parent="root" inputs="reference:113.reference out,error in (no error):146.error out" outputs="reference out:147.reference out,error out:147.error out"/>
+  <Node _name="Invoke Node" target="Save.Instrument" type="{LV.VI}" uid="148" uid_parent="root" inputs="reference:147.reference out,error in (no error):147.error out,Path to saved file:,Save a Copy:104.value,Without Diagram:" outputs="reference out:148.reference out,error out:148.error out"/>
+  <Node _name="Close Reference" uid="149" uid_parent="root" inputs="reference:115.reference out,error in (no error):148.error out" outputs="error out:149.error out"/>
+  <Node _name="Close Reference" uid="150" uid_parent="root" inputs="reference:148.reference out,error in (no error):149.error out" outputs="error out:150.error out"/>
+
+  <Indicator _name="Girdi Adlari" type="array{string}" description="Inport names put into Girdi Sinyalleri." uid="200" uid_parent="root" value="[]" conIdx="4" connection="recommended" inputs="value:760.value"/>
+  <Indicator _name="Cikti Adlari" type="array{string}" description="Outport names put into Cikti Sinyalleri." uid="201" uid_parent="root" value="[]" conIdx="6" connection="recommended" inputs="value:763.value"/>
+  <Indicator _name="error out" type="cluster{bool.status,int32.code,string.source}" description="error in or the first error." uid="202" uid_parent="root" value="[false,0,]" conIdx="15" connection="recommended" inputs="value:150.error out"/>
+</VI>

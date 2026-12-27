@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VI _name="S2LV Fetch Model.vi" description="Runs ON THE cRIO. Listens on Port and receives the compiled model (.so) that the host PC pushes over TCP with s2lv_serve_file.ps1. The host sends: 16-digit zero-padded byte count + target path on the cRIO, then 16-digit byte count + file bytes. The file is written to that path. Part of slx2vi.">
+  <Control _name="Port" type="uint16" description="TCP port the cRIO listens on." uid="101" uid_parent="root" value="50777" conIdx="5" connection="required" outputs="value:101.value"/>
+  <Constant _name="timeout" type="int32" uid="110" uid_parent="root" value="60000" outputs="value:110.value"/>
+  <Constant _name="header bytes" type="int32" uid="111" uid_parent="root" value="16" outputs="value:111.value"/>
+  <Constant _name="listen timeout" type="int32" uid="112" uid_parent="root" value="180000" outputs="value:112.value"/>
+  <Call target="TCP Listen.vi" uid="120" uid_parent="root" inputs="error in (no error):,resolve remote address (T):,timeout ms (wait forever\3A -1):112.value,net address:,port:101.value,service name:" outputs="error out:120.error out,listener ID:,connection ID:120.connection ID,remote address:,remote port:"/>
+  <Node _name="TCP Read" uid="121" uid_parent="root" inputs="connection ID:120.connection ID,bytes to read:111.value,timeout ms (25000):110.value,error in (no error):120.error out,mode (standard):" outputs="connection ID out:121.connection ID out,data out:121.data out,error out:121.error out"/>
+  <Node _name="Decimal String To Number" uid="122" uid_parent="root" inputs="string:121.data out,offset:,default (0L):" outputs="offset past number:,number:122.number"/>
+  <Node _name="TCP Read" uid="123" uid_parent="root" inputs="connection ID:121.connection ID out,bytes to read:122.number,timeout ms (25000):110.value,error in (no error):121.error out,mode (standard):" outputs="connection ID out:123.connection ID out,data out:123.data out,error out:123.error out"/>
+  <Node _name="TCP Read" uid="131" uid_parent="root" inputs="connection ID:123.connection ID out,bytes to read:111.value,timeout ms (25000):110.value,error in (no error):123.error out,mode (standard):" outputs="connection ID out:131.connection ID out,data out:131.data out,error out:131.error out"/>
+  <Node _name="Decimal String To Number" uid="132" uid_parent="root" inputs="string:131.data out,offset:,default (0L):" outputs="offset past number:,number:132.number"/>
+  <Node _name="TCP Read" uid="133" uid_parent="root" inputs="connection ID:131.connection ID out,bytes to read:132.number,timeout ms (25000):110.value,error in (no error):131.error out,mode (standard):" outputs="connection ID out:133.connection ID out,data out:133.data out,error out:133.error out"/>
+  <Node _name="TCP Close Connection" uid="124" uid_parent="root" inputs="connection ID:133.connection ID out,abort (F):,error in (no error):133.error out" outputs="connection ID out:,error out:124.error out"/>
+  <Node _name="String To Path" uid="125" uid_parent="root" inputs="string:123.data out" outputs="path:125.path"/>
+  <Node _name="Write to Binary File" uid="126" uid_parent="root" inputs="file (use dialog):125.path,data:133.data out,byte order (0\3Abig-endian\2C network order):,error in:124.error out,prompt (Choose or enter file path):,prepend array or string size? (T):127.value" outputs="refnum out:,cancelled:,error out:126.error out"/>
+  <Constant _name="no size" type="bool" uid="127" uid_parent="root" value="false" outputs="value:127.value"/>
+  <Node _name="String Length" uid="128" uid_parent="root" inputs="string:133.data out" outputs="length:128.length"/>
+  <Indicator _name="Hedef Dosya" type="string" description="Where the model was written on the cRIO." uid="302" uid_parent="root" value="" conIdx="6" connection="recommended" inputs="value:123.data out"/>
+  <Indicator _name="Yazilan Bayt" type="int32" description="Bytes written." uid="300" uid_parent="root" value="0" conIdx="4" connection="recommended" inputs="value:128.length"/>
+  <Indicator _name="error out" type="cluster{bool.status,int32.code,string.source}" description="Error." uid="301" uid_parent="root" value="[false,0,]" conIdx="15" connection="recommended" inputs="value:126.error out"/>
+</VI>

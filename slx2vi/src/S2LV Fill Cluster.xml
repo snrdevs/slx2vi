@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VI _name="S2LV Fill Cluster.vi" description="VI Scripting: fills a front-panel cluster with one DBL element per model port, in order - a numeric for 1x1, a 1D array for n x 1 or 1 x n, a 2D array for rows x cols - labelled with the port name and holding zeros of the port size. The elements the cluster had before (the template placeholder) are deleted, then the cluster is sized to fit. Part of slx2vi.">
+  <Control _name="Cluster" type="ref{LV.Cluster}" description="Reference to the cluster to fill (in a VI open for editing)." uid="100" uid_parent="root" value="" conIdx="0" connection="required" outputs="value:100.value"/>
+  <Control _name="Names" type="array{string}" description="Port names." uid="101" uid_parent="root" value="[]" conIdx="5" connection="required" outputs="value:101.value"/>
+  <Control _name="Rows" type="array{int32}" description="Rows per port." uid="102" uid_parent="root" value="[]" conIdx="7" connection="required" outputs="value:102.value"/>
+  <Control _name="Cols" type="array{int32}" description="Columns per port." uid="103" uid_parent="root" value="[]" conIdx="9" connection="required" outputs="value:103.value"/>
+  <Control _name="error in" type="cluster{bool.status,int32.code,string.source}" description="Error from earlier code." uid="104" uid_parent="root" value="[false,0,]" conIdx="11" connection="required" outputs="value:104.value"/>
+  <Node _name="Property Node" fields="read+Controls[]" type="{LV.Cluster}" uid="110" uid_parent="root" inputs="reference:100.value,error in (no error):104.value" outputs="reference out:110.reference out,error out:110.error out,Controls[]:110.Controls[]"/>
+  <Node _name="Multiply" uid="111" uid_parent="root" inputs="x:102.value,y:103.value" outputs="x*y:111.x*y"/>
+
+  <Structure _name="For Loop" count="" maxin="" maxout="" uid="200" uid_parent="root" label="One element per port">
+    <Tunnel _id="In1" uid="201" uid_parent="200" mode="index" inputs="value:101.value" outputs="value:201.value"/>
+    <Tunnel _id="In2" uid="202" uid_parent="200" mode="index" inputs="value:102.value" outputs="value:202.value"/>
+    <Tunnel _id="In3" uid="203" uid_parent="200" mode="index" inputs="value:103.value" outputs="value:203.value"/>
+    <Tunnel _id="In4" uid="204" uid_parent="200" mode="index" inputs="value:111.x*y" outputs="value:204.value"/>
+    <Tunnel _id="In5" uid="205" uid_parent="200" inputs="value:110.reference out" outputs="value:205.value"/>
+    <ShiftReg uid="206" uid_parent="200">
+      <Left uid="207" uid_parent="206" inputs="value:110.error out" outputs="value:207.value"/>
+      <Right uid="208" uid_parent="206" inputs="value:301.value" outputs="value:208.value"/>
+    </ShiftReg>
+    <Constant _name="k0" type="int32" uid="230" uid_parent="200" value="0" outputs="value:230.value"/>
+    <Constant _name="k1" type="int32" uid="231" uid_parent="200" value="1" outputs="value:231.value"/>
+    <Constant _name="k2" type="int32" uid="232" uid_parent="200" value="2" outputs="value:232.value"/>
+    <Node _name="Equal?" uid="233" uid_parent="200" inputs="x:204.value,y:231.value" outputs="x = y?:233.x = y?"/>
+    <Node _name="Equal?" uid="234" uid_parent="200" inputs="x:202.value,y:231.value" outputs="x = y?:234.x = y?"/>
+    <Node _name="Equal?" uid="235" uid_parent="200" inputs="x:203.value,y:231.value" outputs="x = y?:235.x = y?"/>
+    <Node _name="Or" uid="236" uid_parent="200" inputs="x:234.x = y?,y:235.x = y?" outputs="x .or. y?:236.x .or. y?"/>
+    <Node _name="Select" uid="237" uid_parent="200" inputs="t:231.value,s:236.x .or. y?,f:232.value" outputs="s? t\3Af:237.s? t\3Af"/>
+    <Node _name="Select" uid="238" uid_parent="200" inputs="t:230.value,s:233.x = y?,f:237.s? t\3Af" outputs="s? t\3Af:238.s? t\3Af"/>
+    <Constant _name="max visible" type="int32" uid="239" uid_parent="200" value="10" outputs="value:239.value"/>
+    <Node _name="Max &amp; Min" uid="240" uid_parent="200" inputs="x:204.value,y:239.value" outputs="max(x\2Cy):,min(x\2Cy):240.min"/>
+    <Node _name="Max &amp; Min" uid="241" uid_parent="200" inputs="x:202.value,y:239.value" outputs="max(x\2Cy):,min(x\2Cy):241.min"/>
+    <Node _name="Max &amp; Min" uid="242" uid_parent="200" inputs="x:203.value,y:239.value" outputs="max(x\2Cy):,min(x\2Cy):242.min"/>
+
+    <Structure _name="Case Structure" uid="300" uid_parent="200" selectin="238.s? t\3Af">
+      <Tunnel _id="In1" uid="302" uid_parent="300" inputs="value:205.value"/>
+      <Tunnel _id="In2" uid="303" uid_parent="300" inputs="value:207.value"/>
+      <Tunnel _id="In3" uid="304" uid_parent="300" inputs="value:201.value"/>
+      <Tunnel _id="In4" uid="305" uid_parent="300" inputs="value:204.value"/>
+      <Tunnel _id="In5" uid="306" uid_parent="300" inputs="value:202.value"/>
+      <Tunnel _id="In6" uid="307" uid_parent="300" inputs="value:203.value"/>
+      <Tunnel _id="In7" uid="308" uid_parent="300" inputs="value:240.min"/>
+      <Tunnel _id="In8" uid="309" uid_parent="300" inputs="value:241.min"/>
+      <Tunnel _id="In9" uid="399" uid_parent="300" inputs="value:242.min"/>
+
+      <CaseFrame selector="0" selectout="" uid="310" uid_parent="300" label="Scalar: one numeric">
+        <Tunnel _id="In1" uid="311" uid_parent="310" outputs="value:311.value"/>
+        <Tunnel _id="In2" uid="312" uid_parent="310" outputs="value:312.value"/>
+        <Tunnel _id="In3" uid="313" uid_parent="310" outputs="value:313.value"/>
+        <Tunnel _id="In4" uid="314" uid_parent="310" outputs="value:"/>
+        <Tunnel _id="In5" uid="315" uid_parent="310" outputs="value:"/>
+        <Tunnel _id="In6" uid="316" uid_parent="310" outputs="value:"/>
+        <Tunnel _id="In7" uid="317" uid_parent="310" outputs="value:"/>
+        <Tunnel _id="In8" uid="318" uid_parent="310" outputs="value:"/>
+        <Tunnel _id="In9" uid="319" uid_parent="310" outputs="value:"/>
+        <Constant _name="Numeric Control (modern)" type="int32" uid="320" uid_parent="310" value="21003" outputs="value:320.value"/>
+        <Constant type="ref{LV.Digital}" uid="321" uid_parent="310" value="" outputs="value:321.value"/>
+        <Constant _name="position/next to" type="cluster{int16.Horizontal,int16.Vertical}" uid="322" uid_parent="310" value="[0,0]" outputs="value:322.value"/>
+        <Node _name="New VI Object" uid="323" uid_parent="310" inputs="bounds:,auto wire? (F):,path:,vi object class:321.value,error in (no error):312.value,position/next to:322.value,style:320.value,owner refnum:311.value" outputs="error out:323.error out,object refnum:323.object refnum"/>
+        <Node _name="Property Node" fields="write+Label.Text" type="{LV.Digital}" uid="324" uid_parent="310" inputs="reference:323.object refnum,error in (no error):323.error out,Label.Text:313.value" outputs="reference out:324.reference out,error out:324.error out"/>
+        <Node _name="Close Reference" uid="325" uid_parent="310" inputs="reference:324.reference out,error in (no error):324.error out" outputs="error out:325.error out"/>
+        <Tunnel _id="Out1" uid="326" uid_parent="310" inputs="value:325.error out"/>
+      </CaseFrame>
+
+      <CaseFrame selector="1" selectout="" uid="330" uid_parent="300" label="Vector: 1D array of n zeros">
+        <Tunnel _id="In1" uid="331" uid_parent="330" outputs="value:331.value"/>
+        <Tunnel _id="In2" uid="332" uid_parent="330" outputs="value:332.value"/>
+        <Tunnel _id="In3" uid="333" uid_parent="330" outputs="value:333.value"/>
+        <Tunnel _id="In4" uid="334" uid_parent="330" outputs="value:334.value"/>
+        <Tunnel _id="In5" uid="335" uid_parent="330" outputs="value:"/>
+        <Tunnel _id="In6" uid="336" uid_parent="330" outputs="value:"/>
+        <Tunnel _id="In7" uid="337" uid_parent="330" outputs="value:337.value"/>
+        <Tunnel _id="In8" uid="338" uid_parent="330" outputs="value:"/>
+        <Tunnel _id="In9" uid="339" uid_parent="330" outputs="value:"/>
+        <Constant _name="Array (modern)" type="int32" uid="340" uid_parent="330" value="21608" outputs="value:340.value"/>
+        <Constant _name="Numeric Control (modern)" type="int32" uid="341" uid_parent="330" value="21003" outputs="value:341.value"/>
+        <Constant type="ref{LV.Array}" uid="342" uid_parent="330" value="" outputs="value:342.value"/>
+        <Constant type="ref{LV.Digital}" uid="343" uid_parent="330" value="" outputs="value:343.value"/>
+        <Constant _name="position/next to" type="cluster{int16.Horizontal,int16.Vertical}" uid="344" uid_parent="330" value="[0,0]" outputs="value:344.value"/>
+        <Constant _name="zero" type="double" uid="345" uid_parent="330" value="0" outputs="value:345.value"/>
+        <Node _name="New VI Object" uid="346" uid_parent="330" inputs="bounds:,auto wire? (F):,path:,vi object class:342.value,error in (no error):332.value,position/next to:344.value,style:340.value,owner refnum:331.value" outputs="error out:346.error out,object refnum:346.object refnum"/>
+        <Node _name="New VI Object" uid="347" uid_parent="330" inputs="bounds:,auto wire? (F):,path:,vi object class:343.value,error in (no error):346.error out,position/next to:344.value,style:341.value,owner refnum:346.object refnum" outputs="error out:347.error out,object refnum:347.object refnum"/>
+        <Node _name="Close Reference" uid="348" uid_parent="330" inputs="reference:347.object refnum,error in (no error):347.error out" outputs="error out:348.error out"/>
+        <Node _name="Initialize Array" uid="349" uid_parent="330" inputs="element:345.value,dimension size:334.value" outputs="initialized array:349.initialized array"/>
+        <Node _name="Property Node" fields="write+Label.Text,write+Number of Rows,write+Value" type="{LV.Array}" uid="350" uid_parent="330" inputs="reference:346.object refnum,error in (no error):348.error out,Label.Text:333.value,Number of Rows:337.value,Value:349.initialized array" outputs="reference out:350.reference out,error out:350.error out"/>
+        <Node _name="Close Reference" uid="351" uid_parent="330" inputs="reference:350.reference out,error in (no error):350.error out" outputs="error out:351.error out"/>
+        <Tunnel _id="Out1" uid="352" uid_parent="330" inputs="value:351.error out"/>
+      </CaseFrame>
+
+      <CaseFrame selector="Default" selectout="" uid="360" uid_parent="300" label="Matrix: 2D array of rows x cols zeros">
+        <Tunnel _id="In1" uid="361" uid_parent="360" outputs="value:361.value"/>
+        <Tunnel _id="In2" uid="362" uid_parent="360" outputs="value:362.value"/>
+        <Tunnel _id="In3" uid="363" uid_parent="360" outputs="value:363.value"/>
+        <Tunnel _id="In4" uid="364" uid_parent="360" outputs="value:"/>
+        <Tunnel _id="In5" uid="365" uid_parent="360" outputs="value:365.value"/>
+        <Tunnel _id="In6" uid="366" uid_parent="360" outputs="value:366.value"/>
+        <Tunnel _id="In7" uid="367" uid_parent="360" outputs="value:"/>
+        <Tunnel _id="In8" uid="368" uid_parent="360" outputs="value:368.value"/>
+        <Tunnel _id="In9" uid="369" uid_parent="360" outputs="value:369.value"/>
+        <Constant _name="Array (modern)" type="int32" uid="370" uid_parent="360" value="21608" outputs="value:370.value"/>
+        <Constant _name="Numeric Control (modern)" type="int32" uid="371" uid_parent="360" value="21003" outputs="value:371.value"/>
+        <Constant type="ref{LV.Array}" uid="372" uid_parent="360" value="" outputs="value:372.value"/>
+        <Constant type="ref{LV.Digital}" uid="373" uid_parent="360" value="" outputs="value:373.value"/>
+        <Constant _name="position/next to" type="cluster{int16.Horizontal,int16.Vertical}" uid="374" uid_parent="360" value="[0,0]" outputs="value:374.value"/>
+        <Constant _name="zero" type="double" uid="375" uid_parent="360" value="0" outputs="value:375.value"/>
+        <Constant _name="two dimensions" type="int32" uid="376" uid_parent="360" value="2" outputs="value:376.value"/>
+        <Node _name="New VI Object" uid="377" uid_parent="360" inputs="bounds:,auto wire? (F):,path:,vi object class:372.value,error in (no error):362.value,position/next to:374.value,style:370.value,owner refnum:361.value" outputs="error out:377.error out,object refnum:377.object refnum"/>
+        <Node _name="New VI Object" uid="378" uid_parent="360" inputs="bounds:,auto wire? (F):,path:,vi object class:373.value,error in (no error):377.error out,position/next to:374.value,style:371.value,owner refnum:377.object refnum" outputs="error out:378.error out,object refnum:378.object refnum"/>
+        <Node _name="Close Reference" uid="379" uid_parent="360" inputs="reference:378.object refnum,error in (no error):378.error out" outputs="error out:379.error out"/>
+        <Structure _name="For Loop" count="" maxin="365.value" maxout="" uid="380" uid_parent="360" label="rows x cols zeros">
+          <Tunnel _id="In1" uid="381" uid_parent="380" inputs="value:375.value" outputs="value:381.value"/>
+          <Tunnel _id="In2" uid="382" uid_parent="380" inputs="value:366.value" outputs="value:382.value"/>
+          <Node _name="Initialize Array" uid="383" uid_parent="380" inputs="element:381.value,dimension size:382.value" outputs="initialized array:383.initialized array"/>
+          <Tunnel _id="Out1" uid="384" uid_parent="380" mode="index" inputs="value:383.initialized array" outputs="value:384.value"/>
+        </Structure>
+        <Node _name="Property Node" fields="write+Number Of Dimensions,write+Label.Text,write+Number of Rows,write+Number of Columns,write+Value" type="{LV.Array}" uid="385" uid_parent="360" inputs="reference:377.object refnum,error in (no error):379.error out,Number Of Dimensions:376.value,Label.Text:363.value,Number of Rows:368.value,Number of Columns:369.value,Value:384.value" outputs="reference out:385.reference out,error out:385.error out"/>
+        <Node _name="Close Reference" uid="386" uid_parent="360" inputs="reference:385.reference out,error in (no error):385.error out" outputs="error out:386.error out"/>
+        <Tunnel _id="Out1" uid="387" uid_parent="360" inputs="value:386.error out"/>
+      </CaseFrame>
+      <Tunnel _id="Out1" uid="301" uid_parent="300" outputs="value:301.value"/>
+    </Structure>
+  </Structure>
+
+  <Structure _name="For Loop" count="" maxin="" maxout="" uid="500" uid_parent="root" label="Delete what the cluster held before (the template placeholder)">
+    <Tunnel _id="In1" uid="501" uid_parent="500" mode="index" inputs="value:110.Controls[]" outputs="value:501.value"/>
+    <ShiftReg uid="502" uid_parent="500">
+      <Left uid="503" uid_parent="502" inputs="value:208.value" outputs="value:503.value"/>
+      <Right uid="504" uid_parent="502" inputs="value:510.error out" outputs="value:504.value"/>
+    </ShiftReg>
+    <Node _name="Invoke Node" target="Delete" type="{LV.Control}" uid="510" uid_parent="500" inputs="reference:501.value,error in (no error):503.value" outputs="reference out:,error out:510.error out"/>
+  </Structure>
+  <Constant _name="Size to Fit" type="uint32" uid="520" uid_parent="root" value="1" outputs="value:520.value"/>
+  <Node _name="Property Node" fields="write+Auto Sizing" type="{LV.Cluster}" uid="521" uid_parent="root" inputs="reference:110.reference out,error in (no error):504.value,Auto Sizing:520.value" outputs="reference out:,error out:521.error out"/>
+  <Indicator _name="error out" type="cluster{bool.status,int32.code,string.source}" description="error in or the first scripting error." uid="600" uid_parent="root" value="[false,0,]" conIdx="15" connection="recommended" inputs="value:521.error out"/>
+</VI>
